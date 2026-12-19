@@ -1,0 +1,46 @@
+{
+ "episode": "final/clean_n6_m0.15/ep13_s113",
+ "seed": 113,
+ "sensor_fx": false,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 6.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "rescue_exhausted",
+   "reason": "ball: down did not reach its target (error [-5.6, 3.7, 74.3] mm), attempt 2 of 2",
+   "arm": "a",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [
+    "can"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": false
+   },
+   "task_success": false
+  },
+  {
+   "status": "rescue_exhausted",
+   "reason": "ball: not found near the mark after a failed grasp",
+   "arm": "b",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [
+    "can"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": false
+   },
+   "task_success": false
+  }
+ ],
+ "success": false,
+ "sim_s": 67.06,
+ "wall_s": 4.92,
+ "video": "episode.mp4"
+}

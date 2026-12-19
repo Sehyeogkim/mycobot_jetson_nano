@@ -1,0 +1,48 @@
+{
+ "episode": "final/fx_n3_m0.15/ep05_s105",
+ "seed": 105,
+ "sensor_fx": true,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 3.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "success",
+   "reason": "placed ['can', 'ball']",
+   "arm": "a",
+   "rescues": 0,
+   "vlm_calls": 1,
+   "program_placed": [
+    "can",
+    "ball"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": true
+   },
+   "task_success": true
+  },
+  {
+   "status": "success",
+   "reason": "placed ['can', 'ball']",
+   "arm": "b",
+   "rescues": 0,
+   "vlm_calls": 1,
+   "program_placed": [
+    "can",
+    "ball"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": true
+   },
+   "task_success": true
+  }
+ ],
+ "success": true,
+ "sim_s": 41.95,
+ "wall_s": 6.05,
+ "video": "episode.mp4"
+}

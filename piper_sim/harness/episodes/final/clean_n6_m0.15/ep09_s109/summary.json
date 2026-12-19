@@ -1,0 +1,44 @@
+{
+ "episode": "final/clean_n6_m0.15/ep09_s109",
+ "seed": 109,
+ "sensor_fx": false,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 6.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "rescue_exhausted",
+   "reason": "can mark lands 311 mm above the floor: not on the can",
+   "arm": "a",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [],
+   "in_basket": {
+    "can": false,
+    "ball": false
+   },
+   "task_success": false
+  },
+  {
+   "status": "rescue_exhausted",
+   "reason": "move_xyz(177, -441, -150) refused: unreachable",
+   "arm": "b",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [
+    "can"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": false
+   },
+   "task_success": false
+  }
+ ],
+ "success": false,
+ "sim_s": 33.2,
+ "wall_s": 2.49,
+ "video": "episode.mp4"
+}

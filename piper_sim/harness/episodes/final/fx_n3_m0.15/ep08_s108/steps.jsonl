@@ -1,0 +1,86 @@
+{"wall": 1797680523.288, "task": "put the can and the ball into the basket", "seed": 108, "sensor_fx": true, "vlm": {"backend": "mock", "noise_px": 3.0, "miss_rate": 0.15}, "program": "put_in_basket", "objects_start_cm": {"can_a": [-52.6, -9.5, 5.0], "ball_a": [-57.0, -20.6, 3.0], "can_b": [26.4, -9.5, 5.0], "ball_b": [26.9, -19.8, 3.0]}}
+{"wall": 1797680523.435, "vlm": "mock", "arm": "a", "purpose": "start", "labels": ["can", "ball", "basket"], "context": "", "marks_px": {"can": [578.0919151352023, 272.49365890411946], "ball": [583.5665963423245, 223.38735164957836], "basket": [450.0147690470038, 244.8606580941534]}, "usage": {"prompt_chars": 474, "image_px": [640, 360]}, "latency_s": 0.001, "frame": "01_start_a.jpg", "camera": {"width": 640, "height": 360, "f_px": 468.92, "cx": 320.0, "cy": 180.0}}
+{"wall": 1797680523.67, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680524.121, "tool": "move_xyz", "arm": "a", "args": {"x": 324.1378747648303, "y": -103.36671672341615, "z": -115.92224545901536}, "result": {"reached": [315.4, -100.0, -116.5], "error_mm": [-8.7, 3.3, -0.6], "settled": true}}
+{"wall": 1797680524.258, "tool": "move_xyz", "arm": "a", "args": {"x": 324.1378747648303, "y": -103.36671672341615, "z": -235.92224545901536}, "result": {"reached": [313.6, -100.8, -237.4], "error_mm": [-10.5, 2.6, -1.5], "settled": true}}
+{"wall": 1797680524.332, "tool": "gripper", "arm": "a", "args": {"value": 0}, "result": {"reached": 0.4}}
+{"wall": 1797680524.475, "tool": "move_xyz", "arm": "a", "args": {"x": 324.1378747648303, "y": -103.36671672341615, "z": -115.92224545901536}, "result": {"reached": [333.1, -106.3, -114.7], "error_mm": [8.9, -2.9, 1.2], "settled": true}}
+{"wall": 1797680524.534, "tool": "snap_to_object", "near_mm": [324.1378747648303, -103.36671672341615, -235.92224545901536], "found_xy_mm": [351.3104875773361, -84.54762615818906], "top_mm": 58.980785783216156, "pixels": 194}
+{"wall": 1797680524.631, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 99.6}}
+{"wall": 1797680524.689, "tool": "move_xyz", "arm": "a", "args": {"x": 351.3104875773361, "y": -84.54762615818906, "z": -150.0}, "result": {"reached": [348.5, -83.8, -150.4], "error_mm": [-2.8, 0.7, -0.4], "settled": true}}
+{"wall": 1797680524.803, "tool": "move_xyz", "arm": "a", "args": {"x": 351.3104875773361, "y": -84.54762615818906, "z": -270.0}, "result": {"reached": [342.4, -82.4, -270.8], "error_mm": [-8.9, 2.2, -0.8], "settled": true}}
+{"wall": 1797680524.862, "tool": "gripper", "arm": "a", "args": {"value": 0}, "result": {"reached": 77.1}}
+{"wall": 1797680525.037, "tool": "move_xyz", "arm": "a", "args": {"x": 351.3104875773361, "y": -84.54762615818906, "z": -10.0}, "result": {"reached": [360.5, -86.5, -8.3], "error_mm": [9.2, -2.0, 1.7], "settled": true}}
+{"wall": 1797680525.125, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 99.5}}
+{"wall": 1797680525.125, "status": "rescue", "arm": "a", "reason": "can: lost the object during lift (gripper 0.0), attempt 2 of 2", "placed": []}
+{"wall": 1797680525.184, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680525.33, "tool": "home", "arm": "a", "args": {}, "result": {"ok": true}}
+{"wall": 1797680525.371, "vlm": "mock", "arm": "a", "purpose": "rescue", "labels": ["can", "ball", "basket"], "context": "can: lost the object during lift (gripper 0.0), attempt 2 of 2", "marks_px": {"can": [555.4770255158427, 240.09892690131343], "ball": [583.4747303779453, 225.36086334334618], "basket": [446.437474161635, 244.0663490266348]}, "usage": {"prompt_chars": 614, "image_px": [640, 360]}, "latency_s": 0.001, "frame": "02_rescue_a.jpg", "camera": {"width": 640, "height": 360, "f_px": 468.92, "cx": 320.0, "cy": 180.0}}
+{"wall": 1797680525.434, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680525.879, "tool": "move_xyz", "arm": "a", "args": {"x": 405.4433004578919, "y": -99.6243741618475, "z": -150.0}, "result": {"reached": [396.3, -96.9, -151.5], "error_mm": [-9.1, 2.8, -1.5], "settled": true}}
+{"wall": 1797680526.013, "tool": "move_xyz", "arm": "a", "args": {"x": 405.4433004578919, "y": -99.6243741618475, "z": -270.0}, "result": {"reached": [406.6, -109.3, -254.7], "error_mm": [1.2, -9.7, 15.3], "settled": false}}
+{"wall": 1797680526.119, "tool": "move_xyz", "arm": "a", "args": {"x": 405.4433004578919, "y": -99.6243741618475, "z": -150.0}, "result": {"reached": [414.2, -102.7, -148.0], "error_mm": [8.8, -3.1, 2.0], "settled": true}}
+{"wall": 1797680526.166, "tool": "snap_to_object", "near_mm": [405.4433004578919, -99.6243741618475, -270.0], "found_xy_mm": [383.62973301544196, -70.25297401051341], "top_mm": 60.0008557633927, "pixels": 577}
+{"wall": 1797680526.272, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680526.345, "tool": "move_xyz", "arm": "a", "args": {"x": 383.62973301544196, "y": -70.25297401051341, "z": -150.0}, "result": {"reached": [375.8, -68.5, -151.1], "error_mm": [-7.8, 1.7, -1.1], "settled": true}}
+{"wall": 1797680526.49, "tool": "move_xyz", "arm": "a", "args": {"x": 383.62973301544196, "y": -70.25297401051341, "z": -270.0}, "result": {"reached": [381.5, -78.2, -259.0], "error_mm": [-2.1, -7.9, 11.0], "settled": true}}
+{"wall": 1797680526.56, "tool": "gripper", "arm": "a", "args": {"value": 0}, "result": {"reached": 103.9}}
+{"wall": 1797680526.809, "tool": "move_xyz", "arm": "a", "args": {"x": 383.62973301544196, "y": -70.25297401051341, "z": -10.0}, "result": {"reached": [392.1, -72.7, -8.2], "error_mm": [8.4, -2.4, 1.8], "settled": true}}
+{"wall": 1797680526.91, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 99.6}}
+{"wall": 1797680526.91, "status": "rescue", "arm": "a", "reason": "can: lost the object during lift (gripper 0.0), attempt 2 of 2", "placed": []}
+{"wall": 1797680526.98, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680527.151, "tool": "home", "arm": "a", "args": {}, "result": {"ok": true}}
+{"wall": 1797680527.196, "vlm": "mock", "arm": "a", "purpose": "rescue", "labels": ["can", "ball", "basket"], "context": "can: lost the object during lift (gripper 0.0), attempt 2 of 2", "marks_px": {"can": [536.8098510355064, 244.91057157368684], "ball": [589.2179007972131, 221.09021792029844], "basket": [445.87219433041815, 241.18356836817256]}, "usage": {"prompt_chars": 614, "image_px": [640, 360]}, "latency_s": 0.001, "frame": "03_rescue_a.jpg", "camera": {"width": 640, "height": 360, "f_px": 468.92, "cx": 320.0, "cy": 180.0}}
+{"wall": 1797680527.299, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680527.709, "tool": "move_xyz", "arm": "a", "args": {"x": 378.6203104716933, "y": -29.071698096389575, "z": -110.22648198802074}, "result": {"reached": [369.1, -27.5, -111.4], "error_mm": [-9.6, 1.5, -1.2], "settled": true}}
+{"wall": 1797680527.845, "tool": "move_xyz", "arm": "a", "args": {"x": 378.6203104716933, "y": -29.071698096389575, "z": -230.22648198802074}, "result": {"reached": [369.5, -28.1, -231.1], "error_mm": [-9.1, 0.9, -0.9], "settled": true}}
+{"wall": 1797680527.917, "tool": "gripper", "arm": "a", "args": {"value": 0}, "result": {"reached": 35.2}}
+{"wall": 1797680528.131, "tool": "move_xyz", "arm": "a", "args": {"x": 378.6203104716933, "y": -29.071698096389575, "z": -10.0}, "result": {"reached": [387.6, -29.6, -8.3], "error_mm": [9.0, -0.5, 1.7], "settled": true}}
+{"wall": 1797680528.233, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 99.5}}
+{"wall": 1797680528.34, "tool": "move_xyz", "arm": "a", "args": {"x": 378.6203104716933, "y": -29.071698096389575, "z": -110.22648198802074}, "result": {"reached": [369.7, -28.3, -111.1], "error_mm": [-9.0, 0.7, -0.9], "settled": true}}
+{"wall": 1797680528.394, "tool": "snap_to_object", "near_mm": [378.6203104716933, -29.071698096389575, -230.22648198802074], "found_xy_mm": [369.01280618203333, -66.67806922101428], "top_mm": 59.88052760431367, "pixels": 355}
+{"wall": 1797680528.467, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680528.557, "tool": "move_xyz", "arm": "a", "args": {"x": 369.01280618203333, "y": -66.67806922101428, "z": -150.0}, "result": {"reached": [359.8, -65.3, -151.0], "error_mm": [-9.3, 1.3, -1.0], "settled": true}}
+{"wall": 1797680528.644, "tool": "move_xyz", "arm": "a", "args": {"x": 369.01280618203333, "y": -66.67806922101428, "z": -270.0}, "result": {"reached": [361.3, -67.3, -258.1], "error_mm": [-7.7, -0.6, 11.9], "settled": true}}
+{"wall": 1797680528.731, "tool": "gripper", "arm": "a", "args": {"value": 0}, "result": {"reached": 88.0}}
+{"wall": 1797680528.908, "tool": "move_xyz", "arm": "a", "args": {"x": 369.01280618203333, "y": -66.67806922101428, "z": -10.0}, "result": {"reached": [378.1, -68.8, -8.1], "error_mm": [9.1, -2.1, 1.9], "settled": true}}
+{"wall": 1797680528.968, "tool": "gripper", "arm": "a", "args": {"value": 100}, "result": {"reached": 99.5}}
+{"wall": 1797680528.968, "status": "rescue", "arm": "a", "reason": "can: lost the object during lift (gripper 0.0), attempt 2 of 2", "placed": []}
+{"wall": 1797680528.968, "result": {"status": "rescue_exhausted", "reason": "can: lost the object during lift (gripper 0.0), attempt 2 of 2", "arm": "a", "rescues": 3, "vlm_calls": 3, "program_placed": [], "in_basket": {"can": false, "ball": false}, "task_success": false}}
+{"wall": 1797680529.009, "vlm": "mock", "arm": "b", "purpose": "start", "labels": ["can", "ball", "basket"], "context": "", "marks_px": {"can": [195.0577114957795, 271.0379399932712], "ball": [196.31604766490827, 254.91398906100954], "basket": [72.3339517553308, 245.27827903837485]}, "usage": {"prompt_chars": 473, "image_px": [640, 360]}, "latency_s": 0.001, "frame": "04_start_b.jpg", "camera": {"width": 640, "height": 360, "f_px": 468.92, "cx": 320.0, "cy": 180.0}}
+{"wall": 1797680529.094, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680529.508, "tool": "move_xyz", "arm": "b", "args": {"x": 327.5154710872028, "y": -159.27805072477292, "z": -118.20442586093282}, "result": {"reached": [319.2, -154.9, -119.0], "error_mm": [-8.3, 4.3, -0.8], "settled": true}}
+{"wall": 1797680529.619, "tool": "move_xyz", "arm": "b", "args": {"x": 327.5154710872028, "y": -159.27805072477292, "z": -238.20442586093282}, "result": {"reached": [317.8, -153.3, -240.2], "error_mm": [-9.7, 6.0, -2.0], "settled": true}}
+{"wall": 1797680529.729, "tool": "gripper", "arm": "b", "args": {"value": 0}, "result": {"reached": 83.7}}
+{"wall": 1797680529.938, "tool": "move_xyz", "arm": "b", "args": {"x": 327.5154710872028, "y": -159.27805072477292, "z": -10.0}, "result": {"reached": [335.6, -163.1, -8.9], "error_mm": [8.1, -3.8, 1.1], "settled": true}}
+{"wall": 1797680530.196, "tool": "move_xyz", "arm": "b", "args": {"x": 398.27024283749, "y": 132.09900295256136, "z": -10.0}, "result": {"reached": [403.9, 135.5, -9.8], "error_mm": [5.6, 3.4, 0.2], "settled": true}}
+{"wall": 1797680530.304, "tool": "move_xyz", "arm": "b", "args": {"x": 398.27024283749, "y": 132.09900295256136, "z": -90.0}, "result": {"reached": [389.0, 129.5, -92.2], "error_mm": [-9.3, -2.6, -2.2], "settled": true}}
+{"wall": 1797680530.378, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 99.9}}
+{"wall": 1797680530.483, "tool": "move_xyz", "arm": "b", "args": {"x": 398.27024283749, "y": 132.09900295256136, "z": -10.0}, "result": {"reached": [406.7, 134.9, -8.0], "error_mm": [8.4, 2.8, 2.0], "settled": true}}
+{"wall": 1797680530.592, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680530.839, "tool": "move_xyz", "arm": "b", "args": {"x": 384.3335913286962, "y": -132.19283145429387, "z": -150.0}, "result": {"reached": [378.3, -131.3, -150.1], "error_mm": [-6.0, 0.9, -0.1], "settled": true}}
+{"wall": 1797680530.98, "tool": "move_xyz", "arm": "b", "args": {"x": 384.3335913286962, "y": -132.19283145429387, "z": -270.0}, "result": {"reached": [376.6, -129.8, -271.3], "error_mm": [-7.8, 2.4, -1.3], "settled": true}}
+{"wall": 1797680531.056, "tool": "gripper", "arm": "b", "args": {"value": 0}, "result": {"reached": 0.5}}
+{"wall": 1797680531.2, "tool": "move_xyz", "arm": "b", "args": {"x": 384.3335913286962, "y": -132.19283145429387, "z": -150.0}, "result": {"reached": [393.6, -135.5, -147.9], "error_mm": [9.3, -3.3, 2.1], "settled": true}}
+{"wall": 1797680531.266, "tool": "snap_to_object", "near_mm": [384.3335913286962, -132.19283145429387, -270.0], "found_xy_mm": [409.353256007937, -145.92097322616382], "top_mm": 51.60238081218695, "pixels": 212}
+{"wall": 1797680531.376, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 99.5}}
+{"wall": 1797680531.414, "tool": "move_xyz", "arm": "b", "args": {"x": 409.353256007937, "y": -145.92097322616382, "z": -150.0}, "result": {"reached": [418.2, -148.3, -148.0], "error_mm": [8.9, -2.4, 2.0], "settled": true}}
+{"wall": 1797680531.561, "tool": "move_xyz", "arm": "b", "args": {"x": 409.353256007937, "y": -145.92097322616382, "z": -270.0}, "result": {"reached": [403.5, -133.2, -263.7], "error_mm": [-5.9, 12.8, 6.3], "settled": true}}
+{"wall": 1797680531.668, "tool": "gripper", "arm": "b", "args": {"value": 0}, "result": {"reached": 97.6}}
+{"wall": 1797680531.878, "tool": "move_xyz", "arm": "b", "args": {"x": 409.353256007937, "y": -145.92097322616382, "z": -10.0}, "result": {"reached": [418.3, -148.1, -7.8], "error_mm": [9.0, -2.2, 2.2], "settled": true}}
+{"wall": 1797680531.951, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 99.5}}
+{"wall": 1797680531.951, "status": "rescue", "arm": "b", "reason": "ball: lost the object during lift (gripper 0.0), attempt 2 of 2", "placed": ["can"]}
+{"wall": 1797680532.058, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680532.206, "tool": "home", "arm": "b", "args": {}, "result": {"ok": true}}
+{"wall": 1797680532.242, "vlm": "mock", "arm": "b", "purpose": "rescue", "labels": ["ball", "basket"], "context": "ball: lost the object during lift (gripper 0.0), attempt 2 of 2", "marks_px": {"ball": [139.21447627306446, 129.77555171678088], "basket": [74.61082143532984, 244.9246111612009]}, "usage": {"prompt_chars": 588, "image_px": [640, 360]}, "latency_s": 0.001, "frame": "05_rescue_b.jpg", "camera": {"width": 640, "height": 360, "f_px": 468.92, "cx": 320.0, "cy": 180.0}}
+{"wall": 1797680532.328, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680532.328, "tool": "move_xyz", "arm": "b", "args": {"x": 669.2332966577532, "y": 17.362708294929824, "z": -150.0}, "result": {"refused": "outside workspace"}}
+{"wall": 1797680532.328, "status": "rescue", "arm": "b", "reason": "move_xyz(669, 17, -150) refused: outside workspace", "placed": ["can"]}
+{"wall": 1797680532.387, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680532.417, "tool": "home", "arm": "b", "args": {}, "result": {"ok": true}}
+{"wall": 1797680532.454, "vlm": "mock", "arm": "b", "purpose": "rescue", "labels": ["ball", "basket"], "context": "move_xyz(669, 17, -150) refused: outside workspace", "marks_px": {"ball": [114.77119589641364, 96.62707843569298], "basket": [77.5888144138977, 241.4325288587935]}, "usage": {"prompt_chars": 575, "image_px": [640, 360]}, "latency_s": 0.001, "frame": "06_rescue_b.jpg", "camera": {"width": 640, "height": 360, "f_px": 468.92, "cx": 320.0, "cy": 180.0}}
+{"wall": 1797680532.544, "tool": "gripper", "arm": "b", "args": {"value": 100}, "result": {"reached": 100.0}}
+{"wall": 1797680532.544, "tool": "move_xyz", "arm": "b", "args": {"x": 760.5243431511282, "y": 90.26554839858386, "z": -150.0}, "result": {"refused": "outside workspace"}}
+{"wall": 1797680532.544, "status": "rescue", "arm": "b", "reason": "move_xyz(761, 90, -150) refused: outside workspace", "placed": ["can"]}
+{"wall": 1797680532.544, "result": {"status": "rescue_exhausted", "reason": "move_xyz(761, 90, -150) refused: outside workspace", "arm": "b", "rescues": 3, "vlm_calls": 3, "program_placed": ["can"], "in_basket": {"can": true, "ball": false}, "task_success": false}}
+{"wall": 1797680532.55, "summary": {"episode": "final/fx_n3_m0.15/ep08_s108", "seed": 108, "sensor_fx": true, "vlm": {"backend": "mock", "noise_px": 3.0, "miss_rate": 0.15}, "arms": [{"status": "rescue_exhausted", "reason": "can: lost the object during lift (gripper 0.0), attempt 2 of 2", "arm": "a", "rescues": 3, "vlm_calls": 3, "program_placed": [], "in_basket": {"can": false, "ball": false}, "task_success": false}, {"status": "rescue_exhausted", "reason": "move_xyz(761, 90, -150) refused: outside workspace", "arm": "b", "rescues": 3, "vlm_calls": 3, "program_placed": ["can"], "in_basket": {"can": true, "ball": false}, "task_success": false}], "success": false, "sim_s": 63.8, "wall_s": 9.26}}

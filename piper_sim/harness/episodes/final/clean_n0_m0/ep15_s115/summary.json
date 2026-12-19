@@ -1,0 +1,48 @@
+{
+ "episode": "final/clean_n0_m0/ep15_s115",
+ "seed": 115,
+ "sensor_fx": false,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 0.0,
+  "miss_rate": 0.0
+ },
+ "arms": [
+  {
+   "status": "success",
+   "reason": "placed ['can', 'ball']",
+   "arm": "a",
+   "rescues": 0,
+   "vlm_calls": 1,
+   "program_placed": [
+    "can",
+    "ball"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": true
+   },
+   "task_success": true
+  },
+  {
+   "status": "success",
+   "reason": "placed ['can', 'ball']",
+   "arm": "b",
+   "rescues": 0,
+   "vlm_calls": 1,
+   "program_placed": [
+    "can",
+    "ball"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": true
+   },
+   "task_success": true
+  }
+ ],
+ "success": true,
+ "sim_s": 41.7,
+ "wall_s": 3.0,
+ "video": "episode.mp4"
+}

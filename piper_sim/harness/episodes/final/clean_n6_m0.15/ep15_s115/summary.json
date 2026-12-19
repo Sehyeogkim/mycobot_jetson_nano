@@ -1,0 +1,46 @@
+{
+ "episode": "final/clean_n6_m0.15/ep15_s115",
+ "seed": 115,
+ "sensor_fx": false,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 6.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "rescue_exhausted",
+   "reason": "ball: not found near the mark after a failed grasp",
+   "arm": "a",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [
+    "can"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": false
+   },
+   "task_success": false
+  },
+  {
+   "status": "rescue_exhausted",
+   "reason": "move_xyz(715, -417, -150) refused: outside workspace",
+   "arm": "b",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [
+    "can"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": false
+   },
+   "task_success": false
+  }
+ ],
+ "success": false,
+ "sim_s": 58.65,
+ "wall_s": 4.21,
+ "video": "episode.mp4"
+}

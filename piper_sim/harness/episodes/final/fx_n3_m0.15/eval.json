@@ -1,0 +1,931 @@
+[
+ {
+  "episode": "final/fx_n3_m0.15/ep00_s100",
+  "seed": 100,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 1,
+    "vlm_calls": 2,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": true,
+  "sim_s": 42.3,
+  "wall_s": 6.17,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep01_s101",
+  "seed": 101,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "ball: not found near the mark after a failed grasp",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "rescue_exhausted",
+    "reason": "can: lost the object during to_basket (gripper 0.0)",
+    "arm": "b",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   }
+  ],
+  "success": false,
+  "sim_s": 64.83,
+  "wall_s": 9.51,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep02_s102",
+  "seed": 102,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(759, -393, -150) refused: outside workspace",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 1,
+    "vlm_calls": 2,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": false,
+  "sim_s": 57.65,
+  "wall_s": 8.42,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep03_s103",
+  "seed": 103,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(431, -312, -150) refused: unreachable",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [],
+    "in_basket": {
+     "can": false,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 1,
+    "vlm_calls": 2,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": false,
+  "sim_s": 61.9,
+  "wall_s": 8.94,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep04_s104",
+  "seed": 104,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(1112, -765, -150) refused: outside workspace",
+    "arm": "b",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   }
+  ],
+  "success": false,
+  "sim_s": 49.2,
+  "wall_s": 7.07,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep05_s105",
+  "seed": 105,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": true,
+  "sim_s": 41.95,
+  "wall_s": 6.05,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep06_s106",
+  "seed": 106,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(536, -159, -150) refused: unreachable",
+    "arm": "b",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   }
+  ],
+  "success": false,
+  "sim_s": 55.0,
+  "wall_s": 8.05,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep07_s107",
+  "seed": 107,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(536, -268, -150) refused: outside workspace",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [],
+    "in_basket": {
+     "can": false,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": false,
+  "sim_s": 42.9,
+  "wall_s": 6.3,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep08_s108",
+  "seed": 108,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "can: lost the object during lift (gripper 0.0), attempt 2 of 2",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [],
+    "in_basket": {
+     "can": false,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(761, 90, -150) refused: outside workspace",
+    "arm": "b",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   }
+  ],
+  "success": false,
+  "sim_s": 63.8,
+  "wall_s": 9.26,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep09_s109",
+  "seed": 109,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 1,
+    "vlm_calls": 2,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": true,
+  "sim_s": 52.9,
+  "wall_s": 6.71,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep10_s110",
+  "seed": 110,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "rescue_exhausted",
+    "reason": "can mark lands 146 mm above the floor: not on the can",
+    "arm": "b",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [],
+    "in_basket": {
+     "can": false,
+     "ball": false
+    },
+    "task_success": false
+   }
+  ],
+  "success": false,
+  "sim_s": 30.9,
+  "wall_s": 3.74,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep11_s111",
+  "seed": 111,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(484, -60, -270) refused: unreachable",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": false,
+  "sim_s": 55.5,
+  "wall_s": 6.56,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep12_s112",
+  "seed": 112,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "can: not found near the mark after a failed grasp",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [],
+    "in_basket": {
+     "can": false,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": false,
+  "sim_s": 43.55,
+  "wall_s": 5.2,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep13_s113",
+  "seed": 113,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(521, -159, -150) refused: unreachable",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 1,
+    "vlm_calls": 2,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": false,
+  "sim_s": 62.85,
+  "wall_s": 7.46,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep14_s114",
+  "seed": 114,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "ball mark lands 312 mm above the floor: not on the ball",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "rescue_exhausted",
+    "reason": "move_xyz(1109, -409, -150) refused: outside workspace",
+    "arm": "b",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": false
+    },
+    "task_success": false
+   }
+  ],
+  "success": false,
+  "sim_s": 47.4,
+  "wall_s": 5.69,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep15_s115",
+  "seed": 115,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "ball: not found near the mark after a failed grasp",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [
+     "can"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": true,
+  "sim_s": 56.9,
+  "wall_s": 6.74,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep16_s116",
+  "seed": 116,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "rescue_exhausted",
+    "reason": "can: not found near the mark after a failed grasp",
+    "arm": "a",
+    "rescues": 3,
+    "vlm_calls": 3,
+    "program_placed": [],
+    "in_basket": {
+     "can": false,
+     "ball": false
+    },
+    "task_success": false
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 1,
+    "vlm_calls": 2,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": false,
+  "sim_s": 49.05,
+  "wall_s": 5.9,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep17_s117",
+  "seed": 117,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": true,
+  "sim_s": 45.55,
+  "wall_s": 5.36,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep18_s118",
+  "seed": 118,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": true,
+  "sim_s": 42.0,
+  "wall_s": 4.87,
+  "video": "episode.mp4"
+ },
+ {
+  "episode": "final/fx_n3_m0.15/ep19_s119",
+  "seed": 119,
+  "sensor_fx": true,
+  "vlm": {
+   "backend": "mock",
+   "noise_px": 3.0,
+   "miss_rate": 0.15
+  },
+  "arms": [
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "a",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   },
+   {
+    "status": "success",
+    "reason": "placed ['can', 'ball']",
+    "arm": "b",
+    "rescues": 0,
+    "vlm_calls": 1,
+    "program_placed": [
+     "can",
+     "ball"
+    ],
+    "in_basket": {
+     "can": true,
+     "ball": true
+    },
+    "task_success": true
+   }
+  ],
+  "success": true,
+  "sim_s": 41.4,
+  "wall_s": 4.83,
+  "video": "episode.mp4"
+ }
+]

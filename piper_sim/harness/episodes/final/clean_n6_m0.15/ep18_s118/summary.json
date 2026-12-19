@@ -1,0 +1,48 @@
+{
+ "episode": "final/clean_n6_m0.15/ep18_s118",
+ "seed": 118,
+ "sensor_fx": false,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 6.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "success",
+   "reason": "placed ['can', 'ball']",
+   "arm": "a",
+   "rescues": 2,
+   "vlm_calls": 3,
+   "program_placed": [
+    "can",
+    "ball"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": true
+   },
+   "task_success": true
+  },
+  {
+   "status": "success",
+   "reason": "placed ['can', 'ball']",
+   "arm": "b",
+   "rescues": 0,
+   "vlm_calls": 1,
+   "program_placed": [
+    "can",
+    "ball"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": true
+   },
+   "task_success": true
+  }
+ ],
+ "success": true,
+ "sim_s": 65.19,
+ "wall_s": 4.69,
+ "video": "episode.mp4"
+}

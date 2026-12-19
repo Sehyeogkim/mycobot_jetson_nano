@@ -4,3 +4,7 @@ captures/
 .venv/
 MUJOCO_LOG.TXT
 piper_sim/renders/compare/
+piper_sim/harness/episodes/**/*.mp4
+piper_sim/harness/episodes/**/*.jpg
+piper_sim/harness/episodes/*
+!piper_sim/harness/episodes/final/

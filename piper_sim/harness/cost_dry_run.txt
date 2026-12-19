@@ -1,0 +1,11 @@
+Dry run, no API calls. Calls per episode: 2.0 (clean) .. 4.7 (noisy pointing).
+backend    model                                          $ per call        $ per episode     $ per 20-ep eval  note
+gemini-er  gemini-robotics-er-2-preview              0.00084-0.00430      0.00168-0.02021      0.03352-0.40420  price to 2026-12-31
+gemini-er  gemini-robotics-er-2-preview (2027)       0.00168-0.00860      0.00335-0.04042      0.06704-0.80840  from 2027-01-01
+gemini     gemini-3-flash-preview                    0.00046-0.00245      0.00092-0.01152      0.01836-0.23030  
+openai     gpt-5.6-terra                             0.00180-0.00909      0.00360-0.04272      0.07200-0.85446  reasoning low
+openai     gpt-5.6-luna                              0.00018-0.00091      0.00036-0.00427      0.00720-0.08545  reasoning low
+openai     gpt-5.6-sol                               0.00450-0.02272      0.00900-0.10681      0.18000-2.13615  reasoning low
+anthropic  claude-opus-5-5                           0.00495-0.01795      0.00990-0.08436      0.19792-1.68711  thinking always on, effort low
+anthropic  claude-sonnet-5-5                         0.00247-0.00897      0.00495-0.04218      0.09896-0.84356  
+anthropic  claude-haiku-5-5                          0.00012-0.00045      0.00025-0.00211      0.00495-0.04218  

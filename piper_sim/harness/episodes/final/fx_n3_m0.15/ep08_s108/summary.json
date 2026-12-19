@@ -1,0 +1,44 @@
+{
+ "episode": "final/fx_n3_m0.15/ep08_s108",
+ "seed": 108,
+ "sensor_fx": true,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 3.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "rescue_exhausted",
+   "reason": "can: lost the object during lift (gripper 0.0), attempt 2 of 2",
+   "arm": "a",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [],
+   "in_basket": {
+    "can": false,
+    "ball": false
+   },
+   "task_success": false
+  },
+  {
+   "status": "rescue_exhausted",
+   "reason": "move_xyz(761, 90, -150) refused: outside workspace",
+   "arm": "b",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [
+    "can"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": false
+   },
+   "task_success": false
+  }
+ ],
+ "success": false,
+ "sim_s": 63.8,
+ "wall_s": 9.26,
+ "video": "episode.mp4"
+}

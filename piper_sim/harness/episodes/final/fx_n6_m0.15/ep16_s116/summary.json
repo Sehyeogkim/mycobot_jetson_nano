@@ -1,0 +1,45 @@
+{
+ "episode": "final/fx_n6_m0.15/ep16_s116",
+ "seed": 116,
+ "sensor_fx": true,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 6.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "success",
+   "reason": "placed ['can', 'ball']",
+   "arm": "a",
+   "rescues": 0,
+   "vlm_calls": 1,
+   "program_placed": [
+    "can",
+    "ball"
+   ],
+   "in_basket": {
+    "can": true,
+    "ball": true
+   },
+   "task_success": true
+  },
+  {
+   "status": "rescue_exhausted",
+   "reason": "can mark lands 313 mm above the floor: not on the can",
+   "arm": "b",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [],
+   "in_basket": {
+    "can": false,
+    "ball": false
+   },
+   "task_success": false
+  }
+ ],
+ "success": false,
+ "sim_s": 46.0,
+ "wall_s": 5.42,
+ "video": "episode.mp4"
+}

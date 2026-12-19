@@ -1,0 +1,42 @@
+{
+ "episode": "final/fx_n6_m0.15/ep09_s109",
+ "seed": 109,
+ "sensor_fx": true,
+ "vlm": {
+  "backend": "mock",
+  "noise_px": 6.0,
+  "miss_rate": 0.15
+ },
+ "arms": [
+  {
+   "status": "rescue_exhausted",
+   "reason": "can mark lands 311 mm above the floor: not on the can",
+   "arm": "a",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [],
+   "in_basket": {
+    "can": false,
+    "ball": false
+   },
+   "task_success": false
+  },
+  {
+   "status": "rescue_exhausted",
+   "reason": "can: grasp missed (gripper closed to 0.5), attempt 2 of 2",
+   "arm": "b",
+   "rescues": 3,
+   "vlm_calls": 3,
+   "program_placed": [],
+   "in_basket": {
+    "can": false,
+    "ball": false
+   },
+   "task_success": false
+  }
+ ],
+ "success": false,
+ "sim_s": 49.85,
+ "wall_s": 7.27,
+ "video": "episode.mp4"
+}

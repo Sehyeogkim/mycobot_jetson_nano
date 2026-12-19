@@ -79,25 +79,25 @@ class SimEnv:
             o["depth"] = {c: self.render_depth(c) for c in POLICY_CAMS}
         return o
 
-    def _r(self, camera):
-        h, w = CAMERAS[camera]["size"] if camera in CAMERAS else (240, 320)
+    def _r(self, camera, size=None):
+        h, w = size or (CAMERAS[camera]["size"] if camera in CAMERAS else (240, 320))
         if (h, w) not in self._renderers:
             self._renderers[(h, w)] = mujoco.Renderer(self.m, height=h, width=w)
             self._opt = mujoco.MjvOption()
             self._opt.sitegroup[:] = 0
         return self._renderers[(h, w)]
 
-    def render(self, camera):
-        """RGB, HxWx3 uint8."""
-        r = self._r(camera)
+    def render(self, camera, size=None):
+        """RGB, HxWx3 uint8. size=(h, w) overrides the camera's default image size."""
+        r = self._r(camera, size)
         r.update_scene(self.d, camera=camera, scene_option=self._opt)
         img = r.render()
         return self.fx.rgb(img) if self.sensor_fx else img
 
-    def render_depth(self, camera):
+    def render_depth(self, camera, size=None):
         """Depth along the optical axis in metres, HxW float32, like an RGB-D camera's z image.
         Pixels outside the camera's depth range are 0, as a RealSense reports no data there."""
-        r = self._r(camera)
+        r = self._r(camera, size)
         r.enable_depth_rendering()
         try:
             r.update_scene(self.d, camera=camera, scene_option=self._opt)
