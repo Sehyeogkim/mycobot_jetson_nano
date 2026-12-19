@@ -1,0 +1,583 @@
+<mujoco model="MuJoCo Model">
+  <compiler angle="radian" meshdir="agilex_piper/assets"/>
+
+  <option impratio="10" integrator="implicitfast" cone="elliptic"/>
+
+  <size nkey="2"/>
+
+  <statistic extent="1.6" center="0 0 0.3"/>
+
+  <visual>
+    <global offwidth="1920" offheight="1440"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.5 0.5 0.5"/>
+  </visual>
+
+  <default>
+    <default class="a/main">
+      <default class="a/piper">
+        <joint armature="0.005" frictionloss="0.3"/>
+        <general forcerange="-100 100" input="pos" biastype="affine" biasprm="0 -1"/>
+        <default class="a/finger">
+          <joint type="slide" frictionloss="0"/>
+          <general forcerange="-10 10"/>
+        </default>
+        <default class="a/visual">
+          <geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+        </default>
+        <default class="a/collision">
+          <geom type="capsule" group="3"/>
+        </default>
+      </default>
+    </default>
+    <default class="b/main">
+      <default class="b/piper">
+        <joint armature="0.005" frictionloss="0.3"/>
+        <general forcerange="-100 100" input="pos" biastype="affine" biasprm="0 -1"/>
+        <default class="b/finger">
+          <joint type="slide" frictionloss="0"/>
+          <general forcerange="-10 10"/>
+        </default>
+        <default class="b/visual">
+          <geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+        </default>
+        <default class="b/collision">
+          <geom type="capsule" group="3"/>
+        </default>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <texture type="2d" colorspace="auto" name="terrazzo" builtin="flat" mark="random" rgb1="0.82 0.8 0.76" rgb2="0.6 0.58 0.55" random="0.02" width="512" height="512"/>
+    <material name="floor" texture="terrazzo" texrepeat="4 4" texuniform="true"/>
+    <material name="a/gray_mat" rgba="0.59 0.59 0.59 1"/>
+    <material name="a/light_gray_mat" rgba="0.98 0.98 0.98 1"/>
+    <material name="a/light_medium_gray_mat" rgba="0.85 0.85 0.85 1"/>
+    <material name="a/dark_gray_mat" rgba="0.086 0.086 0.086 1"/>
+    <material name="a/darker_gray_mat" rgba="0.14 0.14 0.14 1"/>
+    <material name="a/white_mat"/>
+    <material name="a/red_mat" rgba="0.82 0.15 0.15 1"/>
+    <material name="a/black_mat" rgba="0 0 0 1"/>
+    <material name="a/light_blue" rgba="0.79 0.82 0.93 1"/>
+    <material name="b/gray_mat" rgba="0.59 0.59 0.59 1"/>
+    <material name="b/light_gray_mat" rgba="0.98 0.98 0.98 1"/>
+    <material name="b/light_medium_gray_mat" rgba="0.85 0.85 0.85 1"/>
+    <material name="b/dark_gray_mat" rgba="0.086 0.086 0.086 1"/>
+    <material name="b/darker_gray_mat" rgba="0.14 0.14 0.14 1"/>
+    <material name="b/white_mat"/>
+    <material name="b/red_mat" rgba="0.82 0.15 0.15 1"/>
+    <material name="b/black_mat" rgba="0 0 0 1"/>
+    <material name="b/light_blue" rgba="0.79 0.82 0.93 1"/>
+    <mesh name="a/link2_0" content_type="model/obj" file="link2_0.obj"/>
+    <mesh name="a/link2_1" content_type="model/obj" file="link2_1.obj"/>
+    <mesh name="a/link2_2" content_type="model/obj" file="link2_2.obj"/>
+    <mesh name="a/link2_3" content_type="model/obj" file="link2_3.obj"/>
+    <mesh name="a/link2_4" content_type="model/obj" file="link2_4.obj"/>
+    <mesh name="a/link2_5" content_type="model/obj" file="link2_5.obj"/>
+    <mesh name="a/link2_6" content_type="model/obj" file="link2_6.obj"/>
+    <mesh name="a/link2_7" content_type="model/obj" file="link2_7.obj"/>
+    <mesh name="a/link2_8" content_type="model/obj" file="link2_8.obj"/>
+    <mesh name="a/link2_9" content_type="model/obj" file="link2_9.obj"/>
+    <mesh name="a/link2_10" content_type="model/obj" file="link2_10.obj"/>
+    <mesh name="a/link2_11" content_type="model/obj" file="link2_11.obj"/>
+    <mesh name="a/link2_12" content_type="model/obj" file="link2_12.obj"/>
+    <mesh name="a/link2_13" content_type="model/obj" file="link2_13.obj"/>
+    <mesh name="a/link2_14" content_type="model/obj" file="link2_14.obj"/>
+    <mesh name="a/link2_15" content_type="model/obj" file="link2_15.obj"/>
+    <mesh name="a/link2_16" content_type="model/obj" file="link2_16.obj"/>
+    <mesh name="a/link2_17" content_type="model/obj" file="link2_17.obj"/>
+    <mesh name="a/link2_18" content_type="model/obj" file="link2_18.obj"/>
+    <mesh name="a/link2_19" content_type="model/obj" file="link2_19.obj"/>
+    <mesh name="a/link2_20" content_type="model/obj" file="link2_20.obj"/>
+    <mesh name="a/link2_21" content_type="model/obj" file="link2_21.obj"/>
+    <mesh name="a/link2_22" content_type="model/obj" file="link2_22.obj"/>
+    <mesh name="a/link2_23" content_type="model/obj" file="link2_23.obj"/>
+    <mesh name="a/link2_24" content_type="model/obj" file="link2_24.obj"/>
+    <mesh name="a/link2_25" content_type="model/obj" file="link2_25.obj"/>
+    <mesh name="a/link2_26" content_type="model/obj" file="link2_26.obj"/>
+    <mesh name="a/link2_27" content_type="model/obj" file="link2_27.obj"/>
+    <mesh name="a/link2_28" content_type="model/obj" file="link2_28.obj"/>
+    <mesh name="a/link2_29" content_type="model/obj" file="link2_29.obj"/>
+    <mesh name="a/link2_30" content_type="model/obj" file="link2_30.obj"/>
+    <mesh name="a/link2_31" content_type="model/obj" file="link2_31.obj"/>
+    <mesh name="a/link3_0" content_type="model/obj" file="link3_0.obj"/>
+    <mesh name="a/link3_1" content_type="model/obj" file="link3_1.obj"/>
+    <mesh name="a/link3_2" content_type="model/obj" file="link3_2.obj"/>
+    <mesh name="a/link3_3" content_type="model/obj" file="link3_3.obj"/>
+    <mesh name="a/link3_4" content_type="model/obj" file="link3_4.obj"/>
+    <mesh name="a/link3_5" content_type="model/obj" file="link3_5.obj"/>
+    <mesh name="a/link3_7" content_type="model/obj" file="link3_7.obj"/>
+    <mesh name="a/link3_8" content_type="model/obj" file="link3_8.obj"/>
+    <mesh name="a/link3_9" content_type="model/obj" file="link3_9.obj"/>
+    <mesh name="a/link3_10" content_type="model/obj" file="link3_10.obj"/>
+    <mesh name="a/link3_11" content_type="model/obj" file="link3_11.obj"/>
+    <mesh name="a/link3_12" content_type="model/obj" file="link3_12.obj"/>
+    <mesh name="a/link3_13" content_type="model/obj" file="link3_13.obj"/>
+    <mesh name="a/link3_14" content_type="model/obj" file="link3_14.obj"/>
+    <mesh name="a/link3_15" content_type="model/obj" file="link3_15.obj"/>
+    <mesh name="a/link3_16" content_type="model/obj" file="link3_16.obj"/>
+    <mesh name="a/link3_17" content_type="model/obj" file="link3_17.obj"/>
+    <mesh name="a/link3_18" content_type="model/obj" file="link3_18.obj"/>
+    <mesh name="a/link3_19" content_type="model/obj" file="link3_19.obj"/>
+    <mesh name="a/link3_20" content_type="model/obj" file="link3_20.obj"/>
+    <mesh name="a/link3_21" content_type="model/obj" file="link3_21.obj"/>
+    <mesh name="a/link3_22" content_type="model/obj" file="link3_22.obj"/>
+    <mesh name="a/link3_23" content_type="model/obj" file="link3_23.obj"/>
+    <mesh name="a/link3_24" content_type="model/obj" file="link3_24.obj"/>
+    <mesh name="a/link3_25" content_type="model/obj" file="link3_25.obj"/>
+    <mesh name="a/link3_26" content_type="model/obj" file="link3_26.obj"/>
+    <mesh name="a/link3_27" content_type="model/obj" file="link3_27.obj"/>
+    <mesh name="a/link3_28" content_type="model/obj" file="link3_28.obj"/>
+    <mesh name="a/link4_2" content_type="model/obj" file="link4_2.obj"/>
+    <mesh name="a/link4_3" content_type="model/obj" file="link4_3.obj"/>
+    <mesh name="a/link4_4" content_type="model/obj" file="link4_4.obj"/>
+    <mesh name="a/link4_5" content_type="model/obj" file="link4_5.obj"/>
+    <mesh name="a/link4_6" content_type="model/obj" file="link4_6.obj"/>
+    <mesh name="a/link5_2" content_type="model/obj" file="link5_2.obj"/>
+    <mesh name="a/link5_3" content_type="model/obj" file="link5_3.obj"/>
+    <mesh name="a/link5_4" content_type="model/obj" file="link5_4.obj"/>
+    <mesh name="a/link5_5" content_type="model/obj" file="link5_5.obj"/>
+    <mesh name="a/link5_6" content_type="model/obj" file="link5_6.obj"/>
+    <mesh name="a/link5_7" content_type="model/obj" file="link5_7.obj"/>
+    <mesh name="a/link5_8" content_type="model/obj" file="link5_8.obj"/>
+    <mesh name="a/base_link" content_type="model/stl" file="base_link.stl"/>
+    <mesh name="a/link1" content_type="model/stl" file="link1.stl"/>
+    <mesh name="a/link2" content_type="model/stl" file="link2.stl"/>
+    <mesh name="a/link2_gray" content_type="model/stl" file="link2_gray.stl"/>
+    <mesh name="a/link3" content_type="model/stl" file="link3.stl"/>
+    <mesh name="a/link4" content_type="model/stl" file="link4.stl"/>
+    <mesh name="a/link5" content_type="model/stl" file="link5.stl"/>
+    <mesh name="a/link6" content_type="model/stl" file="link6.stl"/>
+    <mesh name="a/link7" content_type="model/stl" file="link7.stl"/>
+    <mesh name="a/link8" content_type="model/stl" file="link8.stl"/>
+    <mesh name="b/link2_0" content_type="model/obj" file="link2_0.obj"/>
+    <mesh name="b/link2_1" content_type="model/obj" file="link2_1.obj"/>
+    <mesh name="b/link2_2" content_type="model/obj" file="link2_2.obj"/>
+    <mesh name="b/link2_3" content_type="model/obj" file="link2_3.obj"/>
+    <mesh name="b/link2_4" content_type="model/obj" file="link2_4.obj"/>
+    <mesh name="b/link2_5" content_type="model/obj" file="link2_5.obj"/>
+    <mesh name="b/link2_6" content_type="model/obj" file="link2_6.obj"/>
+    <mesh name="b/link2_7" content_type="model/obj" file="link2_7.obj"/>
+    <mesh name="b/link2_8" content_type="model/obj" file="link2_8.obj"/>
+    <mesh name="b/link2_9" content_type="model/obj" file="link2_9.obj"/>
+    <mesh name="b/link2_10" content_type="model/obj" file="link2_10.obj"/>
+    <mesh name="b/link2_11" content_type="model/obj" file="link2_11.obj"/>
+    <mesh name="b/link2_12" content_type="model/obj" file="link2_12.obj"/>
+    <mesh name="b/link2_13" content_type="model/obj" file="link2_13.obj"/>
+    <mesh name="b/link2_14" content_type="model/obj" file="link2_14.obj"/>
+    <mesh name="b/link2_15" content_type="model/obj" file="link2_15.obj"/>
+    <mesh name="b/link2_16" content_type="model/obj" file="link2_16.obj"/>
+    <mesh name="b/link2_17" content_type="model/obj" file="link2_17.obj"/>
+    <mesh name="b/link2_18" content_type="model/obj" file="link2_18.obj"/>
+    <mesh name="b/link2_19" content_type="model/obj" file="link2_19.obj"/>
+    <mesh name="b/link2_20" content_type="model/obj" file="link2_20.obj"/>
+    <mesh name="b/link2_21" content_type="model/obj" file="link2_21.obj"/>
+    <mesh name="b/link2_22" content_type="model/obj" file="link2_22.obj"/>
+    <mesh name="b/link2_23" content_type="model/obj" file="link2_23.obj"/>
+    <mesh name="b/link2_24" content_type="model/obj" file="link2_24.obj"/>
+    <mesh name="b/link2_25" content_type="model/obj" file="link2_25.obj"/>
+    <mesh name="b/link2_26" content_type="model/obj" file="link2_26.obj"/>
+    <mesh name="b/link2_27" content_type="model/obj" file="link2_27.obj"/>
+    <mesh name="b/link2_28" content_type="model/obj" file="link2_28.obj"/>
+    <mesh name="b/link2_29" content_type="model/obj" file="link2_29.obj"/>
+    <mesh name="b/link2_30" content_type="model/obj" file="link2_30.obj"/>
+    <mesh name="b/link2_31" content_type="model/obj" file="link2_31.obj"/>
+    <mesh name="b/link3_0" content_type="model/obj" file="link3_0.obj"/>
+    <mesh name="b/link3_1" content_type="model/obj" file="link3_1.obj"/>
+    <mesh name="b/link3_2" content_type="model/obj" file="link3_2.obj"/>
+    <mesh name="b/link3_3" content_type="model/obj" file="link3_3.obj"/>
+    <mesh name="b/link3_4" content_type="model/obj" file="link3_4.obj"/>
+    <mesh name="b/link3_5" content_type="model/obj" file="link3_5.obj"/>
+    <mesh name="b/link3_7" content_type="model/obj" file="link3_7.obj"/>
+    <mesh name="b/link3_8" content_type="model/obj" file="link3_8.obj"/>
+    <mesh name="b/link3_9" content_type="model/obj" file="link3_9.obj"/>
+    <mesh name="b/link3_10" content_type="model/obj" file="link3_10.obj"/>
+    <mesh name="b/link3_11" content_type="model/obj" file="link3_11.obj"/>
+    <mesh name="b/link3_12" content_type="model/obj" file="link3_12.obj"/>
+    <mesh name="b/link3_13" content_type="model/obj" file="link3_13.obj"/>
+    <mesh name="b/link3_14" content_type="model/obj" file="link3_14.obj"/>
+    <mesh name="b/link3_15" content_type="model/obj" file="link3_15.obj"/>
+    <mesh name="b/link3_16" content_type="model/obj" file="link3_16.obj"/>
+    <mesh name="b/link3_17" content_type="model/obj" file="link3_17.obj"/>
+    <mesh name="b/link3_18" content_type="model/obj" file="link3_18.obj"/>
+    <mesh name="b/link3_19" content_type="model/obj" file="link3_19.obj"/>
+    <mesh name="b/link3_20" content_type="model/obj" file="link3_20.obj"/>
+    <mesh name="b/link3_21" content_type="model/obj" file="link3_21.obj"/>
+    <mesh name="b/link3_22" content_type="model/obj" file="link3_22.obj"/>
+    <mesh name="b/link3_23" content_type="model/obj" file="link3_23.obj"/>
+    <mesh name="b/link3_24" content_type="model/obj" file="link3_24.obj"/>
+    <mesh name="b/link3_25" content_type="model/obj" file="link3_25.obj"/>
+    <mesh name="b/link3_26" content_type="model/obj" file="link3_26.obj"/>
+    <mesh name="b/link3_27" content_type="model/obj" file="link3_27.obj"/>
+    <mesh name="b/link3_28" content_type="model/obj" file="link3_28.obj"/>
+    <mesh name="b/link4_2" content_type="model/obj" file="link4_2.obj"/>
+    <mesh name="b/link4_3" content_type="model/obj" file="link4_3.obj"/>
+    <mesh name="b/link4_4" content_type="model/obj" file="link4_4.obj"/>
+    <mesh name="b/link4_5" content_type="model/obj" file="link4_5.obj"/>
+    <mesh name="b/link4_6" content_type="model/obj" file="link4_6.obj"/>
+    <mesh name="b/link5_2" content_type="model/obj" file="link5_2.obj"/>
+    <mesh name="b/link5_3" content_type="model/obj" file="link5_3.obj"/>
+    <mesh name="b/link5_4" content_type="model/obj" file="link5_4.obj"/>
+    <mesh name="b/link5_5" content_type="model/obj" file="link5_5.obj"/>
+    <mesh name="b/link5_6" content_type="model/obj" file="link5_6.obj"/>
+    <mesh name="b/link5_7" content_type="model/obj" file="link5_7.obj"/>
+    <mesh name="b/link5_8" content_type="model/obj" file="link5_8.obj"/>
+    <mesh name="b/base_link" content_type="model/stl" file="base_link.stl"/>
+    <mesh name="b/link1" content_type="model/stl" file="link1.stl"/>
+    <mesh name="b/link2" content_type="model/stl" file="link2.stl"/>
+    <mesh name="b/link2_gray" content_type="model/stl" file="link2_gray.stl"/>
+    <mesh name="b/link3" content_type="model/stl" file="link3.stl"/>
+    <mesh name="b/link4" content_type="model/stl" file="link4.stl"/>
+    <mesh name="b/link5" content_type="model/stl" file="link5.stl"/>
+    <mesh name="b/link6" content_type="model/stl" file="link6.stl"/>
+    <mesh name="b/link7" content_type="model/stl" file="link7.stl"/>
+    <mesh name="b/link8" content_type="model/stl" file="link8.stl"/>
+  </asset>
+
+  <worldbody>
+    <geom name="floor" size="3 3 0.05" type="plane" material="floor"/>
+    <geom size="0.003 1.63 0.0004" pos="-1.73 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.73 0.003 0.0004" pos="0 -1.63 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.63 0.0004" pos="-0.865 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.73 0.003 0.0004" pos="0 -0.815 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.63 0.0004" pos="0 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.73 0.003 0.0004" pos="0 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.63 0.0004" pos="0.865 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.73 0.003 0.0004" pos="0 0.815 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.63 0.0004" pos="1.73 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.73 0.003 0.0004" pos="0 1.63 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom name="task_zone" size="0.4285 0.811 0.0003" pos="0.4325 0 0.0003" type="box" contype="0" conaffinity="0" group="1" rgba="1 0.62 0.2 0.22"/>
+    <camera name="top" quat="0.707107 0 0 0.707107" pos="0.05 0 3"/>
+    <camera name="overview" target="world" pos="1.9 -1.5 1.4" mode="targetbody"/>
+    <light pos="0 0 3" diffuse="0.6 0.6 0.6"/>
+    <light pos="1.5 -1.5 2.5" dir="-0.502519 0.502519 -0.703526" diffuse="0.3 0.3 0.3"/>
+    <body name="car_a" pos="-0.28 -0.4075 0">
+      <geom size="0.28 0.285 0.155" pos="0 0 0.155" type="box" rgba="0.93 0.93 0.92 1"/>
+      <geom size="0.075 0.03" pos="-0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="-0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+    </body>
+    <frame pos="-0.23 -0.4075 0.31">
+      <body name="a/base_link" childclass="a/piper" gravcomp="1">
+        <inertial pos="-0.00979275 1.82906e-06 0.04101" quat="0.692988 -0.137524 -0.137826 0.69416" mass="0.162549" diaginertia="0.000269445 0.000227478 0.000221437"/>
+        <geom class="a/visual" pos="7.11237e-17 -1.24937e-20 -2.63678e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/base_link"/>
+        <geom class="a/collision" size="0.0357691 0.024065" pos="-0.0107422 1.86147e-06 0.0395259" quat="0.536726 0.460902 0.460261 0.536334"/>
+        <body name="a/link1" pos="0 0 0.123" quat="0.707105 0 0 -0.707108" gravcomp="1">
+          <inertial pos="0.00131676 0.000310289 -0.00922875" quat="0.557105 0.432155 0.377373 0.600388" mass="0.097868" diaginertia="9.25942e-05 8.3083e-05 7.69469e-05"/>
+          <joint name="a/joint1" range="-2.618 2.618"/>
+          <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link1"/>
+          <geom class="a/collision" size="0.0271645 0.0182943" pos="0.00101464 -0.000188218 -0.00563398" quat="0.51914 0.484099 0.499514 0.496616"/>
+          <body name="a/link2" quat="0.499998 0.5 -0.500002 -0.5" gravcomp="1">
+            <inertial pos="0.148794 -0.00242027 0.00175155" quat="-0.0249063 0.70684 0.00803509 0.706889" mass="0.290889" diaginertia="0.00177549 0.00173142 0.00014552"/>
+            <joint name="a/joint2" range="0 3.14"/>
+            <geom class="a/visual" pos="-8.04912e-16 2.73219e-17 1.4569e-19" quat="1 0 0 0" material="a/gray_mat" mesh="a/link2_0"/>
+            <geom class="a/visual" pos="-2.498e-15 -2.18575e-16 4.16334e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link2_1"/>
+            <geom class="a/visual" pos="-2.33147e-15 -2.08167e-16 -3.95517e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link2_2"/>
+            <geom class="a/visual" pos="-3.72966e-17 3.30682e-18 3.747e-16" quat="1 0 0 0" material="a/dark_gray_mat" mesh="a/link2_3"/>
+            <geom class="a/visual" pos="-3.55618e-17 3.14419e-18 -3.33067e-16" quat="1 0 0 0" material="a/dark_gray_mat" mesh="a/link2_4"/>
+            <geom class="a/visual" pos="-2.22045e-15 -3.33067e-16 3.747e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_5"/>
+            <geom class="a/visual" pos="-1.60982e-15 -1.00614e-16 2.70617e-16" quat="1 0 0 0" material="a/dark_gray_mat" mesh="a/link2_6"/>
+            <geom class="a/visual" pos="-2.38698e-15 -2.42861e-16 3.95517e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link2_7"/>
+            <geom class="a/visual" pos="-1.60982e-15 -2.35922e-16 2.70617e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_8"/>
+            <geom class="a/visual" pos="-1.4988e-15 -8.67362e-17 2.35922e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_9"/>
+            <geom class="a/visual" pos="-1.44329e-15 -1.31839e-16 2.01228e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link2_10"/>
+            <geom class="a/visual" pos="-2.38698e-15 -2.35922e-16 3.40006e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_11"/>
+            <geom class="a/visual" pos="-1.55431e-15 -8.67362e-17 -2.84495e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_12"/>
+            <geom class="a/visual" pos="-1.55431e-15 -9.36751e-17 -2.63678e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_13"/>
+            <geom class="a/visual" pos="-2.27596e-15 -2.498e-16 -3.95517e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_14"/>
+            <geom class="a/visual" pos="-1.44329e-15 -1.45717e-16 -2.498e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_15"/>
+            <geom class="a/visual" pos="-1.55431e-15 -2.15106e-16 -2.84495e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_16"/>
+            <geom class="a/visual" pos="-2.44249e-15 -3.53884e-16 -3.60822e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_17"/>
+            <geom class="a/visual" pos="-9.99201e-16 1.53957e-17 1.73472e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_18"/>
+            <geom class="a/visual" pos="-6.66134e-16 8.89046e-18 1.17961e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_19"/>
+            <geom class="a/visual" pos="-1.249e-15 9.02056e-17 1.56125e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_20"/>
+            <geom class="a/visual" pos="-8.04912e-16 5.55112e-17 1.07553e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link2_21"/>
+            <geom class="a/visual" pos="-9.15934e-16 3.03577e-17 -1.07553e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_22"/>
+            <geom class="a/visual" pos="-5.96745e-16 4.16334e-17 -1.14492e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_23"/>
+            <geom class="a/visual" pos="-6.80012e-16 4.25007e-17 -1.2837e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_24"/>
+            <geom class="a/visual" pos="-1.60982e-15 -1.66533e-16 2.70617e-16" quat="1 0 0 0" material="a/dark_gray_mat" mesh="a/link2_25"/>
+            <geom class="a/visual" pos="-2.498e-15 -2.56739e-16 -4.16334e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link2_26"/>
+            <geom class="a/visual" pos="-1.77636e-15 -1.76942e-16 -2.91434e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link2_27"/>
+            <geom class="a/visual" pos="-1.13798e-15 4.51028e-17 1.83881e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link2_28"/>
+            <geom class="a/visual" pos="-9.71445e-16 3.03577e-17 -1.45717e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link2_29"/>
+            <geom class="a/visual" pos="-1.13798e-15 4.51028e-17 -1.56125e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link2_30"/>
+            <geom class="a/visual" pos="-9.15934e-16 -1.04083e-17 -6.50521e-18" quat="1 0 0 0" material="a/light_medium_gray_mat" mesh="a/link2_31"/>
+            <geom class="a/collision" size="0.0354545 0.136662" pos="0.152179 -0.00040773 0.000313761" quat="0.486718 0.483816 0.516937 0.511668"/>
+            <body name="a/link3" pos="0.28358 0.028726 0" quat="0.998726 0 0 0.0504536" gravcomp="1">
+              <inertial pos="-0.0996835 0.0349477 0.000508026" quat="0.0777021 0.702287 -0.0990541 0.700674" mass="0.290848" diaginertia="0.000241946 0.000222224 0.000100384"/>
+              <joint name="a/joint3" range="-2.697 0"/>
+              <geom class="a/visual" pos="7.91034e-16 -3.40006e-16 1.63064e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link3_0"/>
+              <geom class="a/visual" pos="6.66134e-16 -3.19189e-16 1.49186e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link3_1"/>
+              <geom class="a/visual" pos="5.96745e-16 -2.498e-16 1.2837e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_2"/>
+              <geom class="a/visual" pos="5.68989e-16 -2.42861e-16 1.21431e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_3"/>
+              <geom class="a/visual" pos="6.10623e-16 -2.56739e-16 1.11022e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_4"/>
+              <geom class="a/visual" pos="4.996e-16 -2.01228e-16 8.32667e-17" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_5"/>
+              <geom class="a/visual" pos="7.07767e-16 -3.05311e-16 -1.45717e-16" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link3_7"/>
+              <geom class="a/visual" pos="6.38378e-16 -2.63678e-16 -1.07553e-16" quat="1 0 0 0" material="a/white_mat" mesh="a/link3_8"/>
+              <geom class="a/visual" pos="9.15934e-16 -4.09395e-16 -1.76942e-16" quat="1 0 0 0" material="a/red_mat" mesh="a/link3_9"/>
+              <geom class="a/visual" pos="4.44089e-16 -1.80411e-16 -8.32667e-17" quat="1 0 0 0" material="a/white_mat" mesh="a/link3_10"/>
+              <geom class="a/visual" pos="6.38378e-16 -2.70617e-16 -1.2837e-16" quat="1 0 0 0" material="a/white_mat" mesh="a/link3_11"/>
+              <geom class="a/visual" pos="4.44089e-16 -1.94289e-16 -1.00614e-16" quat="1 0 0 0" material="a/white_mat" mesh="a/link3_12"/>
+              <geom class="a/visual" pos="4.57967e-16 -2.01228e-16 -1.04083e-16" quat="1 0 0 0" material="a/white_mat" mesh="a/link3_13"/>
+              <geom class="a/visual" pos="5.68989e-16 -2.498e-16 1.32137e-19" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_14"/>
+              <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_15"/>
+              <geom class="a/visual" pos="5.82867e-16 -2.498e-16 7.7927e-20" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_16"/>
+              <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_17"/>
+              <geom class="a/visual" pos="6.38378e-16 -2.08167e-16 2.92735e-18" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_18"/>
+              <geom class="a/visual" pos="4.44089e-16 -1.45717e-16 -1.6263e-18" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_19"/>
+              <geom class="a/visual" pos="4.996e-16 -1.52656e-16 5.50571e-21" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_20"/>
+              <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_21"/>
+              <geom class="a/visual" pos="-3.29813e-18 -8.36445e-21 -2.63678e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_22"/>
+              <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_23"/>
+              <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_24"/>
+              <geom class="a/visual" material="a/gray_mat" mesh="a/link3_25"/>
+              <geom class="a/visual" material="a/gray_mat" mesh="a/link3_26"/>
+              <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_27"/>
+              <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link3_28"/>
+              <geom class="a/collision" size="0.0246371 0.102428" pos="-0.0767504 0.02843 0.000535139" quat="0.569519 0.572735 0.410029 0.423674"/>
+              <body name="a/link4" pos="-0.24221 0.068514 0" quat="0.544767 -0.544769 -0.450809 0.450808" gravcomp="1">
+                <inertial pos="0.000276465 -0.00102804 -0.00472831" quat="0.492305 0.505285 0.503294 0.499017" mass="0.127087" diaginertia="4.87057e-05 4.10595e-05 3.82001e-05"/>
+                <joint name="a/joint4" range="-1.832 1.832"/>
+                <geom class="a/visual" pos="9.32414e-18 -2.1684e-17 2.87964e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/link4_2"/>
+                <geom class="a/visual" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link4_3"/>
+                <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link4_4"/>
+                <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link4_5"/>
+                <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link4_6"/>
+                <geom class="a/collision" size="0.0238936 0.016908" pos="0.000761852 -0.00691041 -0.0082418" quat="0.955364 0.287171 -0.06124 0.0325818"/>
+                <body name="a/link5" quat="0.707105 0.707108 0 0" gravcomp="1">
+                  <inertial pos="8.82262e-05 0.0566829 -0.0019612" quat="0.507447 0.490986 0.506887 0.494466" mass="0.144711" diaginertia="0.001 0.001 0.001"/>
+                  <joint name="a/joint5" range="-1.22 1.22"/>
+                  <geom class="a/visual" quat="1 0 0 0" material="a/black_mat" mesh="a/link5_2"/>
+                  <geom class="a/visual" pos="-5.71747e-21 -3.26128e-16 -2.60209e-16" quat="1 0 0 0" material="a/black_mat" mesh="a/link5_3"/>
+                  <geom class="a/visual" quat="1 0 0 0" material="a/darker_gray_mat" mesh="a/link5_4"/>
+                  <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link5_5"/>
+                  <geom class="a/visual" quat="1 0 0 0" material="a/light_gray_mat" mesh="a/link5_6"/>
+                  <geom class="a/visual" pos="5.32614e-18 -2.56739e-16 -1.30104e-17" quat="1 0 0 0" material="a/gray_mat" mesh="a/link5_7"/>
+                  <geom class="a/visual" pos="-6.35275e-22 -2.91434e-16 -5.63785e-18" quat="1 0 0 0" material="a/gray_mat" mesh="a/link5_8"/>
+                  <geom class="a/collision" size="0.0224253 0.0337559" pos="0.000165456 0.0435329 -0.00463601" quat="0.351921 0.544329 -0.638336 0.415192"/>
+                  <body name="a/link6" pos="0 0.091 0.0014165" quat="0 0 -0.707105 -0.707108" gravcomp="1">
+                    <inertial pos="0.0010312 0.0121761 0.0315481" quat="0.0230402 0.707091 0.0373344 0.70576" mass="1.2" diaginertia="0.001 0.001 0.001"/>
+                    <joint name="a/joint6" range="-3.14 3.14"/>
+                    <geom class="a/visual" pos="4.87891e-18 2.63107e-18 -2.35922e-16" quat="0.707105 0 0 0.707108" material="a/gray_mat" mesh="a/link6"/>
+                    <geom class="a/collision" size="0.0264136 0.0296273" pos="-0.000316499 -5.15037e-08 0.0332864" quat="0.00759712 -0.00727331 0.707074 0.707062"/>
+                    <site name="a/tcp" size="0.008" pos="0 0 0.16" group="1" rgba="0 0.6 1 1"/>
+                    <body name="a/link7" pos="0 0 0.13503" quat="1.89468e-08 1.89469e-08 0.707108 0.707105" gravcomp="1">
+                      <inertial pos="-0.000277778 -0.0467673 -0.00921029" quat="0.46134 0.536174 -0.553273 0.439968" mass="0.0264823" diaginertia="0.001 0.001 0.001"/>
+                      <joint name="a/joint7" class="a/finger" range="0 0.035" axis="0 0 -1"/>
+                      <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link7"/>
+                      <geom class="a/collision" size="0.012 0.015 0.0025" pos="0 -0.015 -0.0025" type="box" rgba="1 0 0 0.2"/>
+                      <geom class="a/collision" size="0.015 0.015 0.0025" pos="0 -0.045 -0.0025" type="box" rgba="0 0 1 0.2"/>
+                    </body>
+                    <body name="a/link8" pos="0 0 0.13503" quat="1.89468e-08 -1.89469e-08 -0.707108 0.707105" gravcomp="1">
+                      <inertial pos="0.000277817 0.0467674 -0.0092103" quat="0.553273 0.439968 -0.46134 0.536174" mass="0.0264822" diaginertia="0.001 0.001 0.001"/>
+                      <joint name="a/joint8" class="a/finger" range="-0.035 0"/>
+                      <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link8"/>
+                      <geom class="a/collision" size="0.012 0.015 0.0025" pos="0 0.015 -0.0025" type="box" rgba="1 0 0 0.2"/>
+                      <geom class="a/collision" size="0.015 0.015 0.0025" pos="0 0.045 -0.0025" type="box" rgba="0 0 1 0.2"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </frame>
+    <body name="basket_a" pos="0.17 -0.2775 0">
+      <geom size="0.1 0.15 0.002" pos="0 0 0.002" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.15 0.06" pos="-0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.15 0.06" pos="0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.1 0.002 0.06" pos="0 -0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.1 0.002 0.06" pos="0 0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+    </body>
+    <body name="can_a" pos="0.1 -0.5475 0.0575">
+      <joint type="free"/>
+      <geom size="0.033 0.0575" type="cylinder" rgba="0.75 0.1 0.1 1" mass="0.03"/>
+    </body>
+    <body name="ball_a" pos="0.18 -0.5475 0.033">
+      <joint type="free"/>
+      <geom size="0.033" rgba="0.8 0.95 0.2 1" mass="0.058"/>
+    </body>
+    <body name="car_b" pos="-0.28 0.4075 0">
+      <geom size="0.28 0.285 0.155" pos="0 0 0.155" type="box" rgba="0.93 0.93 0.92 1"/>
+      <geom size="0.075 0.03" pos="-0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="-0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+    </body>
+    <frame pos="-0.23 0.4075 0.31">
+      <body name="b/base_link" childclass="b/piper" gravcomp="1">
+        <inertial pos="-0.00979275 1.82906e-06 0.04101" quat="0.692988 -0.137524 -0.137826 0.69416" mass="0.162549" diaginertia="0.000269445 0.000227478 0.000221437"/>
+        <geom class="b/visual" pos="7.11237e-17 -1.24937e-20 -2.63678e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/base_link"/>
+        <geom class="b/collision" size="0.0357691 0.024065" pos="-0.0107422 1.86147e-06 0.0395259" quat="0.536726 0.460902 0.460261 0.536334"/>
+        <body name="b/link1" pos="0 0 0.123" quat="0.707105 0 0 -0.707108" gravcomp="1">
+          <inertial pos="0.00131676 0.000310289 -0.00922875" quat="0.557105 0.432155 0.377373 0.600388" mass="0.097868" diaginertia="9.25942e-05 8.3083e-05 7.69469e-05"/>
+          <joint name="b/joint1" range="-2.618 2.618"/>
+          <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link1"/>
+          <geom class="b/collision" size="0.0271645 0.0182943" pos="0.00101464 -0.000188218 -0.00563398" quat="0.51914 0.484099 0.499514 0.496616"/>
+          <body name="b/link2" quat="0.499998 0.5 -0.500002 -0.5" gravcomp="1">
+            <inertial pos="0.148794 -0.00242027 0.00175155" quat="-0.0249063 0.70684 0.00803509 0.706889" mass="0.290889" diaginertia="0.00177549 0.00173142 0.00014552"/>
+            <joint name="b/joint2" range="0 3.14"/>
+            <geom class="b/visual" pos="-8.04912e-16 2.73219e-17 1.4569e-19" quat="1 0 0 0" material="b/gray_mat" mesh="b/link2_0"/>
+            <geom class="b/visual" pos="-2.498e-15 -2.18575e-16 4.16334e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link2_1"/>
+            <geom class="b/visual" pos="-2.33147e-15 -2.08167e-16 -3.95517e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link2_2"/>
+            <geom class="b/visual" pos="-3.72966e-17 3.30682e-18 3.747e-16" quat="1 0 0 0" material="b/dark_gray_mat" mesh="b/link2_3"/>
+            <geom class="b/visual" pos="-3.55618e-17 3.14419e-18 -3.33067e-16" quat="1 0 0 0" material="b/dark_gray_mat" mesh="b/link2_4"/>
+            <geom class="b/visual" pos="-2.22045e-15 -3.33067e-16 3.747e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_5"/>
+            <geom class="b/visual" pos="-1.60982e-15 -1.00614e-16 2.70617e-16" quat="1 0 0 0" material="b/dark_gray_mat" mesh="b/link2_6"/>
+            <geom class="b/visual" pos="-2.38698e-15 -2.42861e-16 3.95517e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link2_7"/>
+            <geom class="b/visual" pos="-1.60982e-15 -2.35922e-16 2.70617e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_8"/>
+            <geom class="b/visual" pos="-1.4988e-15 -8.67362e-17 2.35922e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_9"/>
+            <geom class="b/visual" pos="-1.44329e-15 -1.31839e-16 2.01228e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link2_10"/>
+            <geom class="b/visual" pos="-2.38698e-15 -2.35922e-16 3.40006e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_11"/>
+            <geom class="b/visual" pos="-1.55431e-15 -8.67362e-17 -2.84495e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_12"/>
+            <geom class="b/visual" pos="-1.55431e-15 -9.36751e-17 -2.63678e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_13"/>
+            <geom class="b/visual" pos="-2.27596e-15 -2.498e-16 -3.95517e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_14"/>
+            <geom class="b/visual" pos="-1.44329e-15 -1.45717e-16 -2.498e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_15"/>
+            <geom class="b/visual" pos="-1.55431e-15 -2.15106e-16 -2.84495e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_16"/>
+            <geom class="b/visual" pos="-2.44249e-15 -3.53884e-16 -3.60822e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_17"/>
+            <geom class="b/visual" pos="-9.99201e-16 1.53957e-17 1.73472e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_18"/>
+            <geom class="b/visual" pos="-6.66134e-16 8.89046e-18 1.17961e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_19"/>
+            <geom class="b/visual" pos="-1.249e-15 9.02056e-17 1.56125e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_20"/>
+            <geom class="b/visual" pos="-8.04912e-16 5.55112e-17 1.07553e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link2_21"/>
+            <geom class="b/visual" pos="-9.15934e-16 3.03577e-17 -1.07553e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_22"/>
+            <geom class="b/visual" pos="-5.96745e-16 4.16334e-17 -1.14492e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_23"/>
+            <geom class="b/visual" pos="-6.80012e-16 4.25007e-17 -1.2837e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_24"/>
+            <geom class="b/visual" pos="-1.60982e-15 -1.66533e-16 2.70617e-16" quat="1 0 0 0" material="b/dark_gray_mat" mesh="b/link2_25"/>
+            <geom class="b/visual" pos="-2.498e-15 -2.56739e-16 -4.16334e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link2_26"/>
+            <geom class="b/visual" pos="-1.77636e-15 -1.76942e-16 -2.91434e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link2_27"/>
+            <geom class="b/visual" pos="-1.13798e-15 4.51028e-17 1.83881e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link2_28"/>
+            <geom class="b/visual" pos="-9.71445e-16 3.03577e-17 -1.45717e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link2_29"/>
+            <geom class="b/visual" pos="-1.13798e-15 4.51028e-17 -1.56125e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link2_30"/>
+            <geom class="b/visual" pos="-9.15934e-16 -1.04083e-17 -6.50521e-18" quat="1 0 0 0" material="b/light_medium_gray_mat" mesh="b/link2_31"/>
+            <geom class="b/collision" size="0.0354545 0.136662" pos="0.152179 -0.00040773 0.000313761" quat="0.486718 0.483816 0.516937 0.511668"/>
+            <body name="b/link3" pos="0.28358 0.028726 0" quat="0.998726 0 0 0.0504536" gravcomp="1">
+              <inertial pos="-0.0996835 0.0349477 0.000508026" quat="0.0777021 0.702287 -0.0990541 0.700674" mass="0.290848" diaginertia="0.000241946 0.000222224 0.000100384"/>
+              <joint name="b/joint3" range="-2.697 0"/>
+              <geom class="b/visual" pos="7.91034e-16 -3.40006e-16 1.63064e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link3_0"/>
+              <geom class="b/visual" pos="6.66134e-16 -3.19189e-16 1.49186e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link3_1"/>
+              <geom class="b/visual" pos="5.96745e-16 -2.498e-16 1.2837e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_2"/>
+              <geom class="b/visual" pos="5.68989e-16 -2.42861e-16 1.21431e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_3"/>
+              <geom class="b/visual" pos="6.10623e-16 -2.56739e-16 1.11022e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_4"/>
+              <geom class="b/visual" pos="4.996e-16 -2.01228e-16 8.32667e-17" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_5"/>
+              <geom class="b/visual" pos="7.07767e-16 -3.05311e-16 -1.45717e-16" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link3_7"/>
+              <geom class="b/visual" pos="6.38378e-16 -2.63678e-16 -1.07553e-16" quat="1 0 0 0" material="b/white_mat" mesh="b/link3_8"/>
+              <geom class="b/visual" pos="9.15934e-16 -4.09395e-16 -1.76942e-16" quat="1 0 0 0" material="b/red_mat" mesh="b/link3_9"/>
+              <geom class="b/visual" pos="4.44089e-16 -1.80411e-16 -8.32667e-17" quat="1 0 0 0" material="b/white_mat" mesh="b/link3_10"/>
+              <geom class="b/visual" pos="6.38378e-16 -2.70617e-16 -1.2837e-16" quat="1 0 0 0" material="b/white_mat" mesh="b/link3_11"/>
+              <geom class="b/visual" pos="4.44089e-16 -1.94289e-16 -1.00614e-16" quat="1 0 0 0" material="b/white_mat" mesh="b/link3_12"/>
+              <geom class="b/visual" pos="4.57967e-16 -2.01228e-16 -1.04083e-16" quat="1 0 0 0" material="b/white_mat" mesh="b/link3_13"/>
+              <geom class="b/visual" pos="5.68989e-16 -2.498e-16 1.32137e-19" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_14"/>
+              <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_15"/>
+              <geom class="b/visual" pos="5.82867e-16 -2.498e-16 7.7927e-20" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_16"/>
+              <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_17"/>
+              <geom class="b/visual" pos="6.38378e-16 -2.08167e-16 2.92735e-18" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_18"/>
+              <geom class="b/visual" pos="4.44089e-16 -1.45717e-16 -1.6263e-18" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_19"/>
+              <geom class="b/visual" pos="4.996e-16 -1.52656e-16 5.50571e-21" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_20"/>
+              <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_21"/>
+              <geom class="b/visual" pos="-3.29813e-18 -8.36445e-21 -2.63678e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_22"/>
+              <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_23"/>
+              <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_24"/>
+              <geom class="b/visual" material="b/gray_mat" mesh="b/link3_25"/>
+              <geom class="b/visual" material="b/gray_mat" mesh="b/link3_26"/>
+              <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_27"/>
+              <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link3_28"/>
+              <geom class="b/collision" size="0.0246371 0.102428" pos="-0.0767504 0.02843 0.000535139" quat="0.569519 0.572735 0.410029 0.423674"/>
+              <body name="b/link4" pos="-0.24221 0.068514 0" quat="0.544767 -0.544769 -0.450809 0.450808" gravcomp="1">
+                <inertial pos="0.000276465 -0.00102804 -0.00472831" quat="0.492305 0.505285 0.503294 0.499017" mass="0.127087" diaginertia="4.87057e-05 4.10595e-05 3.82001e-05"/>
+                <joint name="b/joint4" range="-1.832 1.832"/>
+                <geom class="b/visual" pos="9.32414e-18 -2.1684e-17 2.87964e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/link4_2"/>
+                <geom class="b/visual" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link4_3"/>
+                <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link4_4"/>
+                <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link4_5"/>
+                <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link4_6"/>
+                <geom class="b/collision" size="0.0238936 0.016908" pos="0.000761852 -0.00691041 -0.0082418" quat="0.955364 0.287171 -0.06124 0.0325818"/>
+                <body name="b/link5" quat="0.707105 0.707108 0 0" gravcomp="1">
+                  <inertial pos="8.82262e-05 0.0566829 -0.0019612" quat="0.507447 0.490986 0.506887 0.494466" mass="0.144711" diaginertia="0.001 0.001 0.001"/>
+                  <joint name="b/joint5" range="-1.22 1.22"/>
+                  <geom class="b/visual" quat="1 0 0 0" material="b/black_mat" mesh="b/link5_2"/>
+                  <geom class="b/visual" pos="-5.71747e-21 -3.26128e-16 -2.60209e-16" quat="1 0 0 0" material="b/black_mat" mesh="b/link5_3"/>
+                  <geom class="b/visual" quat="1 0 0 0" material="b/darker_gray_mat" mesh="b/link5_4"/>
+                  <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link5_5"/>
+                  <geom class="b/visual" quat="1 0 0 0" material="b/light_gray_mat" mesh="b/link5_6"/>
+                  <geom class="b/visual" pos="5.32614e-18 -2.56739e-16 -1.30104e-17" quat="1 0 0 0" material="b/gray_mat" mesh="b/link5_7"/>
+                  <geom class="b/visual" pos="-6.35275e-22 -2.91434e-16 -5.63785e-18" quat="1 0 0 0" material="b/gray_mat" mesh="b/link5_8"/>
+                  <geom class="b/collision" size="0.0224253 0.0337559" pos="0.000165456 0.0435329 -0.00463601" quat="0.351921 0.544329 -0.638336 0.415192"/>
+                  <body name="b/link6" pos="0 0.091 0.0014165" quat="0 0 -0.707105 -0.707108" gravcomp="1">
+                    <inertial pos="0.0010312 0.0121761 0.0315481" quat="0.0230402 0.707091 0.0373344 0.70576" mass="1.2" diaginertia="0.001 0.001 0.001"/>
+                    <joint name="b/joint6" range="-3.14 3.14"/>
+                    <geom class="b/visual" pos="4.87891e-18 2.63107e-18 -2.35922e-16" quat="0.707105 0 0 0.707108" material="b/gray_mat" mesh="b/link6"/>
+                    <geom class="b/collision" size="0.0264136 0.0296273" pos="-0.000316499 -5.15037e-08 0.0332864" quat="0.00759712 -0.00727331 0.707074 0.707062"/>
+                    <site name="b/tcp" size="0.008" pos="0 0 0.16" group="1" rgba="0 0.6 1 1"/>
+                    <body name="b/link7" pos="0 0 0.13503" quat="1.89468e-08 1.89469e-08 0.707108 0.707105" gravcomp="1">
+                      <inertial pos="-0.000277778 -0.0467673 -0.00921029" quat="0.46134 0.536174 -0.553273 0.439968" mass="0.0264823" diaginertia="0.001 0.001 0.001"/>
+                      <joint name="b/joint7" class="b/finger" range="0 0.035" axis="0 0 -1"/>
+                      <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link7"/>
+                      <geom class="b/collision" size="0.012 0.015 0.0025" pos="0 -0.015 -0.0025" type="box" rgba="1 0 0 0.2"/>
+                      <geom class="b/collision" size="0.015 0.015 0.0025" pos="0 -0.045 -0.0025" type="box" rgba="0 0 1 0.2"/>
+                    </body>
+                    <body name="b/link8" pos="0 0 0.13503" quat="1.89468e-08 -1.89469e-08 -0.707108 0.707105" gravcomp="1">
+                      <inertial pos="0.000277817 0.0467674 -0.0092103" quat="0.553273 0.439968 -0.46134 0.536174" mass="0.0264822" diaginertia="0.001 0.001 0.001"/>
+                      <joint name="b/joint8" class="b/finger" range="-0.035 0"/>
+                      <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link8"/>
+                      <geom class="b/collision" size="0.012 0.015 0.0025" pos="0 0.015 -0.0025" type="box" rgba="1 0 0 0.2"/>
+                      <geom class="b/collision" size="0.015 0.015 0.0025" pos="0 0.045 -0.0025" type="box" rgba="0 0 1 0.2"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </frame>
+    <body name="basket_b" pos="0.17 0.5375 0">
+      <geom size="0.1 0.15 0.002" pos="0 0 0.002" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.15 0.06" pos="-0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.15 0.06" pos="0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.1 0.002 0.06" pos="0 -0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.1 0.002 0.06" pos="0 0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+    </body>
+    <body name="can_b" pos="0.1 0.2675 0.0575">
+      <joint type="free"/>
+      <geom size="0.033 0.0575" type="cylinder" rgba="0.75 0.1 0.1 1" mass="0.03"/>
+    </body>
+    <body name="ball_b" pos="0.18 0.2675 0.033">
+      <joint type="free"/>
+      <geom size="0.033" rgba="0.8 0.95 0.2 1" mass="0.058"/>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="a/base_link" body2="a/link1"/>
+    <exclude body1="b/base_link" body2="b/link1"/>
+  </contact>
+
+  <equality>
+    <joint joint1="a/joint8" joint2="a/joint7" polycoef="0 -1 0 0 0"/>
+    <joint joint1="b/joint8" joint2="b/joint7" polycoef="0 -1 0 0 0"/>
+  </equality>
+
+  <actuator>
+    <general name="a/joint1" class="a/piper" joint="a/joint1" ctrlrange="-2.618 2.618" gainprm="80" biasprm="0 -80 -5"/>
+    <general name="a/joint2" class="a/piper" joint="a/joint2" ctrlrange="0 3.14" gainprm="80" biasprm="0 -80 -5"/>
+    <general name="a/joint3" class="a/piper" joint="a/joint3" ctrlrange="-2.697 0" gainprm="80" biasprm="0 -80 -5"/>
+    <general name="a/joint4" class="a/piper" joint="a/joint4" ctrlrange="-1.832 1.832" gainprm="40" biasprm="0 -40 -5"/>
+    <general name="a/joint5" class="a/piper" joint="a/joint5" ctrlrange="-1.22 1.22" gainprm="10" biasprm="0 -10 -1.5"/>
+    <general name="a/joint6" class="a/piper" joint="a/joint6" ctrlrange="-3.14 3.14" gainprm="10" biasprm="0 -10 -1.5"/>
+    <general name="a/gripper" class="a/finger" joint="a/joint7" ctrlrange="0 0.035" gainprm="40" biasprm="0 -40 -5"/>
+    <general name="b/joint1" class="b/piper" joint="b/joint1" ctrlrange="-2.618 2.618" gainprm="80" biasprm="0 -80 -5"/>
+    <general name="b/joint2" class="b/piper" joint="b/joint2" ctrlrange="0 3.14" gainprm="80" biasprm="0 -80 -5"/>
+    <general name="b/joint3" class="b/piper" joint="b/joint3" ctrlrange="-2.697 0" gainprm="80" biasprm="0 -80 -5"/>
+    <general name="b/joint4" class="b/piper" joint="b/joint4" ctrlrange="-1.832 1.832" gainprm="40" biasprm="0 -40 -5"/>
+    <general name="b/joint5" class="b/piper" joint="b/joint5" ctrlrange="-1.22 1.22" gainprm="10" biasprm="0 -10 -1.5"/>
+    <general name="b/joint6" class="b/piper" joint="b/joint6" ctrlrange="-3.14 3.14" gainprm="10" biasprm="0 -10 -1.5"/>
+    <general name="b/gripper" class="b/finger" joint="b/joint7" ctrlrange="0 0.035" gainprm="40" biasprm="0 -40 -5"/>
+  </actuator>
+
+  <keyframe>
+    <key name="a/home" qpos="0 1.57 -1.3485 0 0 0 0 0 0.1 -0.5475 0.0575 1 0 0 0 0.18 -0.5475 0.033 1 0 0 0 0 0 0 0 0 0 0 0 0.1 0.2675 0.0575 1 0 0 0 0.18 0.2675 0.033 1 0 0 0" ctrl="0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0"/>
+    <key name="b/home" qpos="0 0 0 0 0 0 0 0 0.1 -0.5475 0.0575 1 0 0 0 0.18 -0.5475 0.033 1 0 0 0 0 1.57 -1.3485 0 0 0 0 0 0.1 0.2675 0.0575 1 0 0 0 0.18 0.2675 0.033 1 0 0 0" ctrl="0 0 0 0 0 0 0 0 1.57 -1.3485 0 0 0 0"/>
+  </keyframe>
+</mujoco>

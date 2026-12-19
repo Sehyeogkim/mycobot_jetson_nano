@@ -1,0 +1,90 @@
+<mujoco model="firefighter">
+  <compiler angle="radian" meshdir="assets"/>
+
+  <asset>
+    <mesh name="G_base" content_type="model/stl" file="G_base.stl"/>
+    <mesh name="joint1_jet" content_type="model/stl" file="joint1_jet.stl"/>
+    <mesh name="joint2" content_type="model/stl" file="joint2.stl"/>
+    <mesh name="joint3" content_type="model/stl" file="joint3.stl"/>
+    <mesh name="joint4" content_type="model/stl" file="joint4.stl"/>
+    <mesh name="joint5" content_type="model/stl" file="joint5.stl"/>
+    <mesh name="joint6" content_type="model/stl" file="joint6.stl"/>
+    <mesh name="joint7" content_type="model/stl" file="joint7.stl"/>
+    <mesh name="gripper_base" content_type="model/stl" file="gripper_base.stl"/>
+    <mesh name="gripper_left1" content_type="model/stl" file="gripper_left1.stl"/>
+    <mesh name="gripper_left2" content_type="model/stl" file="gripper_left2.stl"/>
+    <mesh name="gripper_left3" content_type="model/stl" file="gripper_left3.stl"/>
+    <mesh name="gripper_right1" content_type="model/stl" file="gripper_right1.stl"/>
+    <mesh name="gripper_right2" content_type="model/stl" file="gripper_right2.stl"/>
+    <mesh name="gripper_right3" content_type="model/stl" file="gripper_right3.stl"/>
+  </asset>
+
+  <worldbody>
+    <body name="g_base">
+      <geom pos="0 0 -0.032" quat="0.707105 0 0 0.707108" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="G_base"/>
+      <geom pos="0 0 -0.032" quat="0.707105 0 0 0.707108" type="mesh" mesh="G_base"/>
+      <body name="joint1">
+        <geom pos="-4.33681e-18 -3.7405e-18 -2.28983e-16" quat="1.32679e-06 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint1_jet"/>
+        <geom pos="-4.33681e-18 -3.7405e-18 -2.28983e-16" quat="1.32679e-06 0 0 1" type="mesh" mesh="joint1_jet"/>
+        <body name="joint2" pos="0 0 0.15756">
+          <joint name="joint2_to_joint1" range="-2.9321 2.9321" actuatorfrcrange="-1000 1000"/>
+          <geom pos="0 0 -0.06096" quat="0.707105 0 0 -0.707108" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint2"/>
+          <geom pos="0 0 -0.06096" quat="0.707105 0 0 -0.707108" type="mesh" mesh="joint2"/>
+          <body name="joint3" pos="0 0 -0.001" quat="0.499998 0.500002 0.5 -0.5">
+            <joint name="joint3_to_joint2" range="-2.4434 2.4434" actuatorfrcrange="-1000 1000"/>
+            <geom pos="0 0 0.03256" quat="0.707105 0 -0.707108 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint3"/>
+            <geom pos="0 0 0.03256" quat="0.707105 0 -0.707108 0" type="mesh" mesh="joint3"/>
+            <body name="joint4" pos="-0.1104 0 0">
+              <joint name="joint4_to_joint3" range="-2.6179 2.6179" actuatorfrcrange="-1000 1000"/>
+              <geom pos="0 0 0.03056" quat="0.707105 0 -0.707108 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint4"/>
+              <geom pos="0 0 0.03056" quat="0.707105 0 -0.707108 0" type="mesh" mesh="joint4"/>
+              <body name="joint5" pos="-0.096 0 0.06462" quat="0.707105 0 0 -0.707108">
+                <joint name="joint5_to_joint4" range="-2.6179 2.6179" actuatorfrcrange="-1000 1000"/>
+                <geom pos="0 0 -0.03356" quat="0.499998 0.500002 -0.5 0.5" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint5"/>
+                <geom pos="0 0 -0.03356" quat="0.499998 0.500002 -0.5 0.5" type="mesh" mesh="joint5"/>
+                <body name="joint6" pos="0 -0.07318 0" quat="0.499998 0.5 -0.5 0.500002">
+                  <joint name="joint6_to_joint5" range="-2.7052 2.7925" actuatorfrcrange="-1000 1000"/>
+                  <geom pos="0 0 -0.038" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint6"/>
+                  <geom pos="0 0 -0.038" quat="1 0 0 0" type="mesh" mesh="joint6"/>
+                  <body name="joint6_flange" pos="0 0.0456 0" quat="0.707105 -0.707108 0 0">
+                    <joint name="joint6output_to_joint6" range="-3.14 3.14159" actuatorfrcrange="-1000 1000"/>
+                    <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint7"/>
+                    <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" mesh="joint7"/>
+                    <body name="gripper_base" pos="0 0 0.034" quat="0.7042 0.710001 0 0">
+                      <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_base"/>
+                      <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_base"/>
+                      <body name="gripper_left3" pos="-0.012 0.005 0">
+                        <geom pos="0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_left3"/>
+                        <geom pos="0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_left3"/>
+                        <body name="gripper_left1" pos="-0.027 0.016 0">
+                          <geom pos="0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_left1"/>
+                          <geom pos="0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_left1"/>
+                        </body>
+                      </body>
+                      <body name="gripper_left2" pos="-0.005 0.027 0">
+                        <geom pos="0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_left2"/>
+                        <geom pos="0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_left2"/>
+                      </body>
+                      <body name="gripper_right3" pos="0.012 0.005 0">
+                        <geom pos="-0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_right3"/>
+                        <geom pos="-0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_right3"/>
+                        <body name="gripper_right1" pos="0.027 0.016 0">
+                          <geom pos="-0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_right1"/>
+                          <geom pos="-0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_right1"/>
+                        </body>
+                      </body>
+                      <body name="gripper_right2" pos="0.005 0.027 0">
+                        <geom pos="-0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_right2"/>
+                        <geom pos="-0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_right2"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,182 @@
+<mujoco model="mycobot_desk">
+  <compiler angle="radian" meshdir="assets" autolimits="true" />
+  <option gravity="0 0 -9.81" />
+  <visual>
+    <global offwidth="1920" offheight="1440" />
+    <headlight ambient="0.45 0.45 0.45" diffuse="0.5 0.5 0.5" />
+  </visual>
+  <asset>
+    <mesh name="G_base" content_type="model/stl" file="G_base.stl" />
+    <mesh name="joint1_jet" content_type="model/stl" file="joint1_jet.stl" />
+    <mesh name="joint2" content_type="model/stl" file="joint2.stl" />
+    <mesh name="joint3" content_type="model/stl" file="joint3.stl" />
+    <mesh name="joint4" content_type="model/stl" file="joint4.stl" />
+    <mesh name="joint5" content_type="model/stl" file="joint5.stl" />
+    <mesh name="joint6" content_type="model/stl" file="joint6.stl" />
+    <mesh name="joint7" content_type="model/stl" file="joint7.stl" />
+    <mesh name="gripper_base" content_type="model/stl" file="gripper_base.stl" />
+    <mesh name="gripper_left1" content_type="model/stl" file="gripper_left1.stl" />
+    <mesh name="gripper_left2" content_type="model/stl" file="gripper_left2.stl" />
+    <mesh name="gripper_left3" content_type="model/stl" file="gripper_left3.stl" />
+    <mesh name="gripper_right1" content_type="model/stl" file="gripper_right1.stl" />
+    <mesh name="gripper_right2" content_type="model/stl" file="gripper_right2.stl" />
+    <mesh name="gripper_right3" content_type="model/stl" file="gripper_right3.stl" />
+    <texture name="grid" type="2d" builtin="checker" width="512" height="512" rgb1="0.80 0.66 0.48" rgb2="0.76 0.62 0.44" mark="edge" markrgb="0.45 0.35 0.25" />
+    <material name="desk" texture="grid" texrepeat="4.268 5.400" texuniform="false" />
+  </asset>
+  <worldbody>
+    <light pos="0.3 0 2.0" dir="0 0 -1" diffuse="0.6 0.6 0.6" />
+    <geom name="floor" type="plane" size="3 3 0.1" pos="0 0 -0.799" rgba="0.55 0.55 0.55 1" />
+    <geom name="desk" type="box" material="desk" pos="0.37325 -0.0133 -0.064" size="0.42675 0.54 0.015" />
+    <geom name="axis_x" type="box" pos="0.05 0 -0.0485" size="0.05 0.002 0.0005" rgba="1 0 0 1" contype="0" conaffinity="0" />
+    <geom name="axis_y" type="box" pos="0 0.05 -0.0485" size="0.002 0.05 0.0005" rgba="0 0.8 0 1" contype="0" conaffinity="0" />
+    <geom type="sphere" size="0.0025" pos="0.245 0 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.24407 0.021353 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.24128 0.042544 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.23665 0.063411 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.23022 0.083795 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.22205 0.10354 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.21218 0.1225 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.20069 0.14053 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.18768 0.15748 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.17324 0.17324 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.15748 0.18768 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.14053 0.20069 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.1225 0.21218 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.10354 0.22205 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.083795 0.23022 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.063411 0.23665 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.042544 0.24128 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.021353 0.24407 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="1.5002e-17 0.245 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.021353 0.24407 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.042544 0.24128 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.063411 0.23665 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.083795 0.23022 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.10354 0.22205 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.1225 0.21218 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.14053 0.20069 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.15748 0.18768 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.17324 0.17324 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.18768 0.15748 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.20069 0.14053 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.21218 0.1225 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.22205 0.10354 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.23022 0.083795 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.23665 0.063411 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.24128 0.042544 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.24407 0.021353 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.245 3.0004e-17 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.24407 -0.021353 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.24128 -0.042544 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.23665 -0.063411 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.23022 -0.083795 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.22205 -0.10354 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.21218 -0.1225 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.20069 -0.14053 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.18768 -0.15748 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.17324 -0.17324 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.15748 -0.18768 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.14053 -0.20069 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.1225 -0.21218 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.10354 -0.22205 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.083795 -0.23022 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.063411 -0.23665 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.042544 -0.24128 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-0.021353 -0.24407 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="-4.5006e-17 -0.245 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.021353 -0.24407 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.042544 -0.24128 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.063411 -0.23665 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.083795 -0.23022 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.10354 -0.22205 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.1225 -0.21218 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.14053 -0.20069 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.15748 -0.18768 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.17324 -0.17324 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.18768 -0.15748 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.20069 -0.14053 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.21218 -0.1225 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.22205 -0.10354 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.23022 -0.083795 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.23665 -0.063411 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.24128 -0.042544 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <geom type="sphere" size="0.0025" pos="0.24407 -0.021353 -0.0485" rgba="0.1 0.4 1 0.8" contype="0" conaffinity="0" group="2" />
+    <body name="stand" mocap="true" pos="0.152 -0.003 -0.049" quat="0.89493 0 0 0.4462">
+      <geom name="stand_post" type="box" pos="0.005 0.013 0.044" size="0.005 0.013 0.044" rgba="0.05 0.05 0.05 1" />
+      <geom name="stand_foot" type="box" pos="0.022 0.013 0.005" size="0.022 0.013 0.005" rgba="0.05 0.05 0.05 1" />
+      <geom name="stand_top" type="box" pos="0.022 0.013 0.083" size="0.022 0.013 0.005" rgba="0.05 0.05 0.05 1" />
+    </body>
+    <camera name="iphone" pos="0.91823 -0.66515 0.1511" quat="0.65855 0.67464 0.22833 0.24296" fovy="35.44" />
+    <geom name="iphone_body" type="box" pos="0.92451 -0.67292 0.15096" quat="0.65855 0.67464 0.22833 0.24296" size="0.0375 0.075 0.004" rgba="0.2 0.2 0.25 1" contype="0" conaffinity="0" />
+    <camera name="top" pos="0.34 0.095 2.1" quat="0.70711 0 0 0.70711" fovy="40" />
+    <camera name="overview" pos="1.1 -0.9 0.6" quat="0.76513 0.50838 0.21867 0.32911" fovy="45" />
+    <body name="g_base" pos="0.0015 0.0017 -0.017">
+      <geom pos="0 0 -0.032" quat="0.707105 0 0 0.707108" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="G_base" />
+      <geom pos="0 0 -0.032" quat="0.707105 0 0 0.707108" type="mesh" mesh="G_base" />
+      <body name="joint1">
+        <geom pos="-4.33681e-18 -3.7405e-18 -2.28983e-16" quat="1.32679e-06 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint1_jet" />
+        <geom pos="-4.33681e-18 -3.7405e-18 -2.28983e-16" quat="1.32679e-06 0 0 1" type="mesh" mesh="joint1_jet" />
+        <body name="joint2" pos="0 0 0.15756">
+          <joint name="joint2_to_joint1" range="-2.9321 2.9321" actuatorfrcrange="-1000 1000" />
+          <geom pos="0 0 -0.06096" quat="0.707105 0 0 -0.707108" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint2" />
+          <geom pos="0 0 -0.06096" quat="0.707105 0 0 -0.707108" type="mesh" mesh="joint2" />
+          <body name="joint3" pos="0 0 -0.001" quat="0.499998 0.500002 0.5 -0.5">
+            <joint name="joint3_to_joint2" range="-2.4434 2.4434" actuatorfrcrange="-1000 1000" />
+            <geom pos="0 0 0.03256" quat="0.707105 0 -0.707108 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint3" />
+            <geom pos="0 0 0.03256" quat="0.707105 0 -0.707108 0" type="mesh" mesh="joint3" />
+            <body name="joint4" pos="-0.1104 0 0">
+              <joint name="joint4_to_joint3" range="-2.6179 2.6179" actuatorfrcrange="-1000 1000" />
+              <geom pos="0 0 0.03056" quat="0.707105 0 -0.707108 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint4" />
+              <geom pos="0 0 0.03056" quat="0.707105 0 -0.707108 0" type="mesh" mesh="joint4" />
+              <body name="joint5" pos="-0.096 0 0.06462" quat="0.707105 0 0 -0.707108">
+                <joint name="joint5_to_joint4" range="-2.6179 2.6179" actuatorfrcrange="-1000 1000" />
+                <body name="joint6" pos="0 -0.07318 0" quat="0.499998 0.5 -0.5 0.500002">
+                  <joint name="joint6_to_joint5" range="-2.7052 2.7925" actuatorfrcrange="-1000 1000" />
+                  <geom pos="0 0 -0.038" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint6" />
+                  <geom pos="0 0 -0.038" quat="1 0 0 0" type="mesh" mesh="joint6" />
+                  <body name="joint6_flange" pos="0 0.0456 0" quat="0.707105 -0.707108 0 0">
+                    <joint name="joint6output_to_joint6" range="-3.14 3.14159" actuatorfrcrange="-1000 1000" />
+                    <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="joint7" />
+                    <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" mesh="joint7" />
+                    <body name="gripper_base" pos="0 0 0.034" quat="0.7042 0.710001 0 0">
+                      <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_base" />
+                      <geom pos="0 0 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_base" />
+                      <body name="gripper_left3" pos="-0.012 0.005 0">
+                        <geom pos="0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_left3" />
+                        <geom pos="0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_left3" />
+                        <body name="gripper_left1" pos="-0.027 0.016 0">
+                          <geom pos="0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_left1" />
+                          <geom pos="0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_left1" />
+                        </body>
+                      </body>
+                      <body name="gripper_left2" pos="-0.005 0.027 0">
+                        <geom pos="0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_left2" />
+                        <geom pos="0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_left2" />
+                      </body>
+                      <body name="gripper_right3" pos="0.012 0.005 0">
+                        <geom pos="-0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_right3" />
+                        <geom pos="-0.012 0.0025 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_right3" />
+                        <body name="gripper_right1" pos="0.027 0.016 0">
+                          <geom pos="-0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_right1" />
+                          <geom pos="-0.039 -0.0133 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_right1" />
+                        </body>
+                      </body>
+                      <body name="gripper_right2" pos="0.005 0.027 0">
+                        <geom pos="-0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="gripper_right2" />
+                        <geom pos="-0.005 -0.0195 -0.012" quat="1 0 0 0" type="mesh" mesh="gripper_right2" />
+                      </body>
+                    </body>
+                    <site name="flange" pos="0 0 0" size="0.004" rgba="1 1 0 1" />
+                    <site name="tcp" pos="-0.00060742 0.007597 0.10754" size="0.004" rgba="1 0 1 1" />
+                  </body>
+                </body>
+                <geom name="joint5_link" type="capsule" size="0.021" fromto="0 0 0 0 -0.07318 0" rgba="0.85 0.85 0.85 1" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

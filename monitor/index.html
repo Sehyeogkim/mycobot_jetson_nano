@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카메라 모니터 · myCobot Studio</title>
+<link rel="stylesheet" href="/monitor.css">
+<script src="/monitor.js" defer></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="camera" viewBox="0 0 24 24"><path d="M3 6.5h4L9 4h6l2 2.5h4a1.5 1.5 0 0 1 1.5 1.5v10a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2V8A1.5 1.5 0 0 1 3 6.5Z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="rotate" viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 0-2.7 7.4M21 4v7h-7"/></symbol>
+ <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-16-4l-2 3m0-6v6h6M3 14a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+ <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v9m-5-6a9 9 0 1 0 10 0"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
+<header><div class="wrap">
+ <div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><g stroke="white" fill="none" stroke-width="2.2" stroke-linejoin="round"><path d="M7 12V8h5m8 0h5v4M7 20v4h5m8 0h5v-4"/><circle cx="16" cy="16" r="4.5"/></g></svg>myCobot <span>Studio</span></div>
+ <div class="system"><span id="connection">연결 확인 중</span><time id="clock"></time></div>
+</div></header>
+<main class="wrap">
+ <div class="toolbar">
+  <h1>카메라 모니터</h1>
+  <div class="actions">
+   <button id="record" disabled><i></i><span>녹화</span></button>
+   <button class="primary" id="capture" disabled><svg><use href="#camera"/></svg>동시 캡처</button>
+  </div>
+ </div>
+ <section id="feeds" aria-label="카메라 영상"></section>
+ <template id="feed">
+  <article>
+   <div class="bar">
+    <h2><span class="number"></span><span class="name"></span></h2>
+    <div class="tools">
+     <button data-action="rotate" title="화면 90° 회전" aria-label="화면 90° 회전"><svg><use href="#rotate"/></svg></button>
+     <button data-action="restart" title="다시 연결" aria-label="다시 연결"><svg><use href="#refresh"/></svg></button>
+     <button data-action="stop" title="카메라 끄기" aria-label="카메라 끄기"><svg><use href="#power"/></svg></button>
+    </div>
+   </div>
+   <div class="view">
+    <canvas width="1280" height="720"></canvas>
+    <span class="badge">연결 중</span>
+    <div class="notice">카메라를 연결하고 있습니다</div>
+    <button data-action="expand" title="전체 화면" aria-label="전체 화면"><svg><use href="#expand"/></svg></button>
+   </div>
+   <div class="info"><span class="device"></span><span class="size">—</span><span class="fps">— FPS</span></div>
+  </article>
+ </template>
+ <section class="history">
+  <div class="section-title"><h2>최근 캡처</h2><span>원본 JPG · 최근 12쌍</span></div>
+  <div id="gallery"></div>
+ </section>
+</main>
+<dialog>
+ <div class="bar"><h2 id="pairTitle"></h2><button aria-label="닫기" id="dismiss"><svg><use href="#close"/></svg></button></div>
+ <div id="pair"></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>
