@@ -15,15 +15,22 @@ from policy import CONTROL_HZ, HOME, GRIP_OPEN, load_policy  # noqa: E402
 ARMS = ("a", "b")
 OBJECTS = ("can_a", "ball_a", "can_b", "ball_b")
 POLICY_CAMS = ("cam3", "a/wrist", "b/wrist")     # all RGB-D, like the real cameras
-DEPTH_MAX = 4.0                                  # m
+# Per-camera image size (h, w) and the depth range the sensor reports; outside it depth is 0 (no reading).
+# cam3 = Intel RealSense D435 (user photo IMG_2495): colour 69 x 42 deg, 16:9 (1280x720 scaled down),
+#   min depth ~0.28 m at full resolution (Intel spec). Its field of view is set in build_scene.py.
+# Wrist cameras: model not known yet, so size and range are placeholders.
+CAMERAS = {
+    "cam3":    dict(model="Intel RealSense D435", size=(180, 320), min_depth=0.28, max_depth=4.0),
+    "a/wrist": dict(model="unknown", size=(240, 320), min_depth=0.0, max_depth=4.0),
+    "b/wrist": dict(model="unknown", size=(240, 320), min_depth=0.0, max_depth=4.0),
+}
 
 
 class SimEnv:
-    def __init__(self, img_size=(240, 320)):
+    def __init__(self):
         self.m = mujoco.MjModel.from_xml_path(str(HERE / "scene.xml"))
         self.d = mujoco.MjData(self.m)
-        self.img_size = img_size
-        self._renderer = None
+        self._renderers = {}
         self.policy = None
         self.running = False
         self.reset()
@@ -67,30 +74,32 @@ class SimEnv:
             o["depth"] = {c: self.render_depth(c) for c in POLICY_CAMS}
         return o
 
-    def _r(self):
-        if self._renderer is None:
-            self._renderer = mujoco.Renderer(self.m, height=self.img_size[0], width=self.img_size[1])
+    def _r(self, camera):
+        h, w = CAMERAS[camera]["size"] if camera in CAMERAS else (240, 320)
+        if (h, w) not in self._renderers:
+            self._renderers[(h, w)] = mujoco.Renderer(self.m, height=h, width=w)
             self._opt = mujoco.MjvOption()
             self._opt.sitegroup[:] = 0
-        return self._renderer
+        return self._renderers[(h, w)]
 
     def render(self, camera):
         """RGB, HxWx3 uint8."""
-        r = self._r()
+        r = self._r(camera)
         r.update_scene(self.d, camera=camera, scene_option=self._opt)
         return r.render()
 
     def render_depth(self, camera):
         """Depth along the optical axis in metres, HxW float32, like an RGB-D camera's z image.
-        Pixels past DEPTH_MAX (nothing there, e.g. sky) are 0, as a RealSense reports no data."""
-        r = self._r()
+        Pixels outside the camera's depth range are 0, as a RealSense reports no data there."""
+        r = self._r(camera)
         r.enable_depth_rendering()
         try:
             r.update_scene(self.d, camera=camera, scene_option=self._opt)
             depth = r.render().astype(np.float32)
         finally:
             r.disable_depth_rendering()
-        depth[depth > DEPTH_MAX] = 0.0
+        spec = CAMERAS.get(camera, dict(min_depth=0.0, max_depth=4.0))
+        depth[(depth < spec["min_depth"]) | (depth > spec["max_depth"])] = 0.0
         return depth
 
     # ---- policy

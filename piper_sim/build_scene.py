@@ -27,8 +27,10 @@ LAYOUT = dict(
     car_l=0.56,          # car length (y), GUESS from drawing proportions
     tcp=0.12,            # link6 -> middle of the finger pads (Menagerie collision boxes span 7.5-13.5 cm)
     # Third-person camera, user: between the cars at (0, 10, 100) cm, facing the task zone (-y), tilted 74 deg
-    # below horizontal so the picture's top edge lands on the far end of the task zone. fovy is vertical.
-    cam3=dict(pos=(0.0, 0.10, 1.00), pitch_deg=74.0, fovy=58),
+    # below horizontal so the picture's top edge lands on the far end of the task zone (y = -86.5 cm).
+    # Camera is an Intel RealSense D435 (photo IMG_2495): colour FOV 69 x 42 deg, so fovy (vertical) = 42 and
+    # the tilt that puts the top edge on the zone's end is atan(100 / 96.5) + 21 = 67 deg.
+    cam3=dict(pos=(0.0, 0.10, 1.00), pitch_deg=67.0, fovy=42),
     # Wrist camera: user says it sits on top of the wrist and moves with the hand. Offset and angle are GUESSES.
     wrist_cam=dict(pos=(-0.09, 0.0, 0.04), fovy=80),
     # Task-zone props, all GUESS until the user says where they go. dx = x offset from the arm, y = absolute.

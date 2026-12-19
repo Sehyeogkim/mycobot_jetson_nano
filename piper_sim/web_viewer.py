@@ -32,7 +32,7 @@ VIEWS = ("free", "cam3", "top", "overview")
 _STOPS = np.array([[180, 20, 30], [250, 160, 40], [240, 240, 90], [90, 200, 150], [40, 110, 200], [30, 30, 110]], float)
 DEPTH_LUT = np.stack([np.interp(np.linspace(0, 1, 256), np.linspace(0, 1, len(_STOPS)), _STOPS[:, k])
                       for k in range(3)], 1).astype(np.uint8)
-DEPTH_RANGE = {"cam3": (0.4, 1.4), "a/wrist": (0.05, 1.0), "b/wrist": (0.05, 1.0)}   # metres shown near..far
+DEPTH_RANGE = {"cam3": (0.5, 1.5), "a/wrist": (0.05, 1.0), "b/wrist": (0.05, 1.0)}   # metres shown near..far
 
 
 def colour_depth(depth, cam):
@@ -51,7 +51,7 @@ def jpeg(img, q=80):
 
 class Viewer:
     def __init__(self):
-        self.env = SimEnv(img_size=(240, 320))
+        self.env = SimEnv()
         self.m, self.d = self.env.m, self.env.d
         self.lock = threading.Lock()
         self.frames = {"main": b""}

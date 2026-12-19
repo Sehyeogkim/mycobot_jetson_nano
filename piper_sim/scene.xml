@@ -247,7 +247,7 @@
     <geom size="0.003 1.73 0.0004" pos="1.63 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
     <geom size="1.63 0.003 0.0004" pos="0 1.73 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
     <geom name="task_zone" size="0.811 0.4285 0.0003" pos="0 -0.4325 0.0003" type="box" contype="0" conaffinity="0" group="1" rgba="1 0.62 0.2 0.22"/>
-    <camera name="cam3" quat="0 0 0.139173 0.990268" pos="0 0.1 1" fovy="58"/>
+    <camera name="cam3" quat="0 0 0.199368 0.979925" pos="0 0.1 1" fovy="42"/>
     <camera name="top" pos="0 -0.05 3"/>
     <camera name="overview" target="world" pos="1.5 -1.9 1.4" mode="targetbody"/>
     <light pos="0 0 3" diffuse="0.6 0.6 0.6"/>
