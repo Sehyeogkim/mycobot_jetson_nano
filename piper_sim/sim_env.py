@@ -14,7 +14,8 @@ from policy import CONTROL_HZ, HOME, GRIP_OPEN, load_policy  # noqa: E402
 
 ARMS = ("a", "b")
 OBJECTS = ("can_a", "ball_a", "can_b", "ball_b")
-POLICY_CAMS = ("cam3", "a/wrist", "b/wrist")
+POLICY_CAMS = ("cam3", "a/wrist", "b/wrist")     # all RGB-D, like the real cameras
+DEPTH_MAX = 4.0                                  # m
 
 
 class SimEnv:
@@ -52,7 +53,7 @@ class SimEnv:
         return bool(abs(p[0]) < half[0] and abs(p[1]) < half[1] and p[2] < 0.12)
 
     # ---- observation
-    def obs(self, with_images=False):
+    def obs(self, with_images=False, with_depth=False):
         o = {"time": self.d.time, "qpos": {}, "objects": {}, "baskets": {}}
         for arm in ARMS:
             q = [float(self.d.joint(f"{arm}/joint{j}").qpos[0]) for j in range(1, 7)]
@@ -62,15 +63,35 @@ class SimEnv:
             o["objects"][name] = self.d.body(name).xpos.tolist()
         if with_images:
             o["images"] = {c: self.render(c) for c in POLICY_CAMS}
+        if with_depth:
+            o["depth"] = {c: self.render_depth(c) for c in POLICY_CAMS}
         return o
 
-    def render(self, camera):
+    def _r(self):
         if self._renderer is None:
             self._renderer = mujoco.Renderer(self.m, height=self.img_size[0], width=self.img_size[1])
             self._opt = mujoco.MjvOption()
             self._opt.sitegroup[:] = 0
-        self._renderer.update_scene(self.d, camera=camera, scene_option=self._opt)
-        return self._renderer.render()
+        return self._renderer
+
+    def render(self, camera):
+        """RGB, HxWx3 uint8."""
+        r = self._r()
+        r.update_scene(self.d, camera=camera, scene_option=self._opt)
+        return r.render()
+
+    def render_depth(self, camera):
+        """Depth along the optical axis in metres, HxW float32, like an RGB-D camera's z image.
+        Pixels past DEPTH_MAX (nothing there, e.g. sky) are 0, as a RealSense reports no data."""
+        r = self._r()
+        r.enable_depth_rendering()
+        try:
+            r.update_scene(self.d, camera=camera, scene_option=self._opt)
+            depth = r.render().astype(np.float32)
+        finally:
+            r.disable_depth_rendering()
+        depth[depth > DEPTH_MAX] = 0.0
+        return depth
 
     # ---- policy
     def start(self, name):
@@ -87,7 +108,8 @@ class SimEnv:
         t_end = self.d.time + duration
         while self.d.time < t_end:
             if self.running and self.d.time >= self.next_ctrl:
-                self.apply(self.policy.act(self.obs(self.policy.needs_images)))
+                self.apply(self.policy.act(self.obs(self.policy.needs_images,
+                                                    getattr(self.policy, "needs_depth", False))))
                 self.next_ctrl += 1.0 / CONTROL_HZ
             mujoco.mj_step(self.m, self.d)
 

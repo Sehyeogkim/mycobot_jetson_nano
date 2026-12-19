@@ -6,6 +6,7 @@ A policy sees an observation and returns an action, at CONTROL_HZ:
         "time": float,                               # s
         "qpos": {"a": [6 joint rad + gripper m], "b": [...]},
         "images": {"cam3": HxWx3 uint8, "a/wrist": ..., "b/wrist": ...},   # only if policy.needs_images
+        "depth":  {"cam3": HxW float32 metres, ...},  # only if policy.needs_depth; 0 = no reading
         "objects": {"can_a": [x, y, z], ...},         # privileged; a learned policy should not use it
         "baskets": {"a": [x, y, z], "b": [...]},
     }
@@ -24,7 +25,8 @@ HOME = np.array([0, 1.57, -1.3485, 0, 0, 0])
 
 class Policy:
     name = "base"
-    needs_images = False
+    needs_images = False   # RGB from the 3 cameras
+    needs_depth = False    # depth from the same 3 cameras (they are RGB-D)
 
     def reset(self, model, data):
         pass

@@ -28,6 +28,21 @@ W, H, FPS = 1024, 640, 20
 VIEWS = ("free", "cam3", "top", "overview")
 
 
+# colour map for depth pictures: near = red/yellow, far = blue, no reading = black
+_STOPS = np.array([[180, 20, 30], [250, 160, 40], [240, 240, 90], [90, 200, 150], [40, 110, 200], [30, 30, 110]], float)
+DEPTH_LUT = np.stack([np.interp(np.linspace(0, 1, 256), np.linspace(0, 1, len(_STOPS)), _STOPS[:, k])
+                      for k in range(3)], 1).astype(np.uint8)
+DEPTH_RANGE = {"cam3": (0.4, 1.4), "a/wrist": (0.05, 1.0), "b/wrist": (0.05, 1.0)}   # metres shown near..far
+
+
+def colour_depth(depth, cam):
+    lo, hi = DEPTH_RANGE[cam]
+    idx = np.clip((depth - lo) / (hi - lo) * 255, 0, 255).astype(np.uint8)
+    img = DEPTH_LUT[idx]
+    img[depth <= 0] = 0
+    return img
+
+
 def jpeg(img, q=80):
     buf = io.BytesIO()
     Image.fromarray(img).save(buf, format="JPEG", quality=q)
@@ -46,6 +61,7 @@ class Viewer:
         self.cam.lookat[:] = [0.0, -0.1, 0.25]
         self.cam.distance, self.cam.azimuth, self.cam.elevation = 2.6, 125.0, -32.0
         self.error = ""
+        self.show_depth = False      # small camera views: RGB or depth
 
     def set_ctrl(self, name, value):
         with self.lock:
@@ -58,7 +74,8 @@ class Viewer:
     def state(self):
         with self.lock:
             out = {"time": round(self.d.time, 2), "ctrl": {}, "tcp": {}, "objects": {}, **self.env.status(),
-                   "error": self.error}
+                   "error": self.error, "show_depth": self.show_depth,
+                   "depth_range": {c: list(r) for c, r in DEPTH_RANGE.items()}}
             for i in range(self.m.nu):
                 lo, hi = self.m.actuator_ctrlrange[i]
                 q = self.d.qpos[self.m.jnt_qposadr[self.m.actuator_trnid[i, 0]]]
@@ -85,7 +102,10 @@ class Viewer:
                 cam = self.cam if self.view == "free" else self.view
                 main_r.update_scene(self.d, camera=cam, scene_option=opt)
                 main = main_r.render()
-                small = {c: self.env.render(c) for c in POLICY_CAMS}
+                if self.show_depth:
+                    small = {c: colour_depth(self.env.render_depth(c), c) for c in POLICY_CAMS}
+                else:
+                    small = {c: self.env.render(c) for c in POLICY_CAMS}
             frames = {"main": jpeg(main)}
             frames.update({c: jpeg(img, 75) for c, img in small.items()})
             self.frames, self.frame_id = frames, self.frame_id + 1
@@ -178,6 +198,8 @@ class Handler(BaseHTTPRequestHandler):
             if v not in VIEWS:
                 return self._json({"error": "unknown view"}, 400)
             V.view = v
+        elif self.path == "/api/camtype":
+            V.show_depth = bool(req.get("depth", False))
         elif self.path == "/api/orbit":
             with V.lock:
                 V.view = "free"

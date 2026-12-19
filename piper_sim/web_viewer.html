@@ -55,7 +55,14 @@
   <div class="view">
     <img id="frame" src="/stream/main" alt="MuJoCo 시뮬레이션 화면" draggable="false">
     <p class="hint">화면을 끌면 시점이 돌고, 휠로 확대/축소해요. 좌표는 도면과 같아요: 오른쪽 +x, 위(차 쪽) +y, 바닥 z = 0.</p>
-    <h2>정책이 보는 카메라</h2>
+    <div class="group" style="align-items:center">
+      <h2>정책이 보는 카메라 (RGB-D)</h2>
+      <div class="group" role="group" aria-label="카메라 화면 종류">
+        <button data-cam="rgb" aria-pressed="true">RGB</button>
+        <button data-cam="depth" aria-pressed="false">Depth</button>
+      </div>
+      <span class="hint" id="depth-legend" hidden>가까움 <span style="color:#b4141e">■</span><span style="color:#faa028">■</span><span style="color:#f0f05a">■</span><span style="color:#5ac896">■</span><span style="color:#286ec8">■</span><span style="color:#1e1e6e">■</span> 멂 · 검정 = 측정 없음 · 3인칭 40–140 cm, 손목 5–100 cm</span>
+    </div>
     <div class="cams">
       <figure><img src="/stream/cam3" alt="3인칭 카메라 화면"><figcaption>3인칭 (차 사이, 높이 100 cm)</figcaption></figure>
       <figure><img src="/stream/a_wrist" alt="로봇 A 손목 카메라 화면"><figcaption>로봇 A 손목 (위치는 추정)</figcaption></figure>
@@ -166,6 +173,12 @@ document.getElementById("home").addEventListener("click", () => {
   for (const arm of ["a", "b"]) HOME.forEach((v, i) => post("/api/ctrl", {name: `${arm}/joint${i + 1}`, value: v}));
 });
 document.getElementById("reset").addEventListener("click", () => post("/api/reset"));
+document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => {
+  const depth = b.dataset.cam === "depth";
+  document.querySelectorAll("[data-cam]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.getElementById("depth-legend").hidden = !depth;
+  post("/api/camtype", {depth});
+}));
 
 const img = document.getElementById("frame");
 let drag = null, pending = {dx: 0, dy: 0, zoom: 0}, sending = false;
