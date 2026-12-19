@@ -1,3 +1,6 @@
 __pycache__/
 .DS_Store
 captures/
+.venv/
+MUJOCO_LOG.TXT
+piper_sim/renders/compare/

@@ -1,6 +1,7 @@
 """The sim + policy loop shared by the browser viewer and headless runs.
 
     python piper_sim/sim_env.py scripted 60     # run a policy headless for 60 s of sim time, print the result
+    python piper_sim/sim_env.py scripted 60 --sensor-fx   # same, policy images get D435-like noise (sensor_fx.py)
 """
 import pathlib
 import sys
@@ -11,6 +12,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from policy import CONTROL_HZ, HOME, GRIP_OPEN, load_policy  # noqa: E402
+from sensor_fx import SensorFX, enabled_from_env  # noqa: E402
 
 ARMS = ("a", "b")
 OBJECTS = ("can_a", "ball_a", "can_b", "ball_b")
@@ -27,9 +29,12 @@ CAMERAS = {
 
 
 class SimEnv:
-    def __init__(self):
+    def __init__(self, sensor_fx=None, fx_seed=0):
+        """sensor_fx: add D435-like RGB/depth effects to render() / render_depth(). None = env PIPER_SENSOR_FX."""
         self.m = mujoco.MjModel.from_xml_path(str(HERE / "scene.xml"))
         self.d = mujoco.MjData(self.m)
+        self.sensor_fx = enabled_from_env() if sensor_fx is None else bool(sensor_fx)
+        self.fx = SensorFX(seed=fx_seed)
         self._renderers = {}
         self.policy = None
         self.running = False
@@ -86,7 +91,8 @@ class SimEnv:
         """RGB, HxWx3 uint8."""
         r = self._r(camera)
         r.update_scene(self.d, camera=camera, scene_option=self._opt)
-        return r.render()
+        img = r.render()
+        return self.fx.rgb(img) if self.sensor_fx else img
 
     def render_depth(self, camera):
         """Depth along the optical axis in metres, HxW float32, like an RGB-D camera's z image.
@@ -100,6 +106,8 @@ class SimEnv:
             r.disable_depth_rendering()
         spec = CAMERAS.get(camera, dict(min_depth=0.0, max_depth=4.0))
         depth[(depth < spec["min_depth"]) | (depth > spec["max_depth"])] = 0.0
+        if self.sensor_fx:
+            depth = self.fx.depth(depth, spec["min_depth"], spec["max_depth"])
         return depth
 
     # ---- policy
@@ -132,9 +140,10 @@ class SimEnv:
 
 
 def main():
-    name = sys.argv[1] if len(sys.argv) > 1 else "scripted"
-    seconds = float(sys.argv[2]) if len(sys.argv) > 2 else 60
-    env = SimEnv()
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    name = args[0] if args else "scripted"
+    seconds = float(args[1]) if len(args) > 1 else 60
+    env = SimEnv(sensor_fx=True if "--sensor-fx" in sys.argv else None)
     env.start(name)
     t = 0.0
     while t < seconds:

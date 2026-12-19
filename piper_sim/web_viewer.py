@@ -1,6 +1,7 @@
 """Live MuJoCo viewer + policy runner for piper_sim/scene.xml in the browser.
 
     python piper_sim/web_viewer.py            # http://127.0.0.1:8810
+    python piper_sim/web_viewer.py --sensor-fx   # start with D435-like effects on the camera views (toggle on page)
 
 The main thread steps the physics in real time (calling the running policy at 20 Hz) and renders JPEG frames:
 a big orbitable view plus the three policy cameras (third-person cam3 and both wrist cameras). The page shows
@@ -51,7 +52,7 @@ def jpeg(img, q=80):
 
 class Viewer:
     def __init__(self):
-        self.env = SimEnv()
+        self.env = SimEnv(sensor_fx=True if "--sensor-fx" in sys.argv else None)
         self.m, self.d = self.env.m, self.env.d
         self.lock = threading.Lock()
         self.frames = {"main": b""}
@@ -74,7 +75,7 @@ class Viewer:
     def state(self):
         with self.lock:
             out = {"time": round(self.d.time, 2), "ctrl": {}, "tcp": {}, "objects": {}, **self.env.status(),
-                   "error": self.error, "show_depth": self.show_depth,
+                   "error": self.error, "show_depth": self.show_depth, "sensor_fx": self.env.sensor_fx,
                    "depth_range": {c: list(r) for c, r in DEPTH_RANGE.items()}}
             for i in range(self.m.nu):
                 lo, hi = self.m.actuator_ctrlrange[i]
@@ -200,6 +201,9 @@ class Handler(BaseHTTPRequestHandler):
             V.view = v
         elif self.path == "/api/camtype":
             V.show_depth = bool(req.get("depth", False))
+        elif self.path == "/api/sensorfx":
+            with V.lock:
+                V.env.sensor_fx = bool(req.get("on", False))
         elif self.path == "/api/orbit":
             with V.lock:
                 V.view = "free"
