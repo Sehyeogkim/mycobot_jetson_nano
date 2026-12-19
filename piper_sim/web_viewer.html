@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIPER 2-arm sim</title>
+<style>
+  :root { color-scheme: light; --ink:#1e2430; --muted:#5a6170; --line:#d6d3c8; --accent:#1f5fbf; }
+  body { margin:0; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; color:var(--ink); background:#f6f5f0; }
+  header { padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; border-bottom:1px solid var(--line); background:#fff; }
+  h1 { font-size:18px; margin:0 12px 0 0; }
+  button { font:inherit; font-size:14px; padding:8px 14px; min-height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  main { display:flex; flex-wrap:wrap; gap:16px; padding:16px 20px; }
+  .view { flex: 999 1 640px; min-width:0; }
+  #frame { width:100%; max-width:1024px; aspect-ratio:1024/640; display:block; background:#222; border-radius:8px; cursor:grab; user-select:none; }
+  .hint { font-size:13px; color:var(--muted); margin:6px 0 0; }
+  aside { flex: 1 1 320px; display:flex; flex-direction:column; gap:16px; }
+  fieldset { border:1px solid var(--line); border-radius:10px; background:#fff; padding:10px 14px 12px; margin:0; }
+  legend { font-weight:700; padding:0 4px; }
+  .row { display:grid; grid-template-columns: 74px 1fr 64px; gap:8px; align-items:center; font-size:13px; margin:4px 0; }
+  .row input { width:100%; }
+  .num { font-variant-numeric: tabular-nums; text-align:right; color:var(--muted); }
+  pre { font-size:12px; margin:0; white-space:pre-wrap; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PIPER 2-arm sim</h1>
+  <div role="group" aria-label="카메라">
+    <button data-view="free" aria-pressed="true">자유 시점</button>
+    <button data-view="top" aria-pressed="false">위에서</button>
+    <button data-view="overview" aria-pressed="false">전체</button>
+  </div>
+  <button id="home">두 팔 홈 자세</button>
+  <button id="reset">전체 리셋</button>
+</header>
+<main>
+  <div class="view">
+    <img id="frame" src="/stream" alt="MuJoCo 시뮬레이션 화면" draggable="false">
+    <p class="hint">화면을 끌면 시점이 돌고, 휠로 확대/축소해요. 슬라이더는 관절 목표각(도)이고, 그리퍼는 벌림(mm)이에요.</p>
+  </div>
+  <aside>
+    <fieldset id="arm-a"><legend>로봇 A (왼쪽)</legend></fieldset>
+    <fieldset id="arm-b"><legend>로봇 B (오른쪽)</legend></fieldset>
+    <fieldset><legend>상태 (cm, 원점 = 타일 네 칸 만나는 점)</legend><pre id="state">…</pre></fieldset>
+  </aside>
+</main>
+<script>
+const HOME = [0, 1.57, -1.3485, 0, 0, 0];
+const post = (path, body) => fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body||{})});
+const sliders = {};
+
+function isGripper(name) { return name.endsWith("gripper"); }
+function toUi(name, v) { return isGripper(name) ? v * 1000 : v * 180 / Math.PI; }
+function fromUi(name, v) { return isGripper(name) ? v / 1000 : v * Math.PI / 180; }
+
+async function build() {
+  const s = await (await fetch("/api/state")).json();
+  for (const [name, c] of Object.entries(s.ctrl)) {
+    const arm = name.split("/")[0];
+    const row = document.createElement("div");
+    row.className = "row";
+    const id = "s-" + name.replace("/", "-");
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = name.split("/")[1];
+    const input = document.createElement("input");
+    input.type = "range"; input.id = id;
+    input.min = toUi(name, c.lo); input.max = toUi(name, c.hi);
+    input.step = isGripper(name) ? 0.5 : 0.5;
+    input.value = toUi(name, c.target);
+    const num = document.createElement("span");
+    num.className = "num";
+    input.addEventListener("input", () => post("/api/ctrl", {name, value: fromUi(name, +input.value)}));
+    row.append(label, input, num);
+    document.getElementById("arm-" + arm).append(row);
+    sliders[name] = {input, num};
+  }
+  poll();
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    for (const [name, c] of Object.entries(s.ctrl)) {
+      const sl = sliders[name]; if (!sl) continue;
+      sl.num.textContent = toUi(name, c.q).toFixed(1) + (isGripper(name) ? " mm" : "°");
+      if (document.activeElement !== sl.input) sl.input.value = toUi(name, c.target);
+    }
+    const f = v => v.map(x => x.toFixed(1).padStart(6)).join(" ");
+    let t = `t = ${s.time.toFixed(1)} s\n`;
+    for (const [a, p] of Object.entries(s.tcp)) t += `tcp ${a}     ${f(p)}\n`;
+    for (const [o, p] of Object.entries(s.objects)) t += `${o.padEnd(8)} ${f(p)}\n`;
+    document.getElementById("state").textContent = t;
+  } catch (e) {}
+  setTimeout(poll, 250);
+}
+
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  post("/api/view", {view: b.dataset.view});
+}));
+document.getElementById("home").addEventListener("click", async () => {
+  for (const arm of ["a", "b"]) HOME.forEach((v, i) => post("/api/ctrl", {name: `${arm}/joint${i + 1}`, value: v}));
+});
+document.getElementById("reset").addEventListener("click", () => post("/api/reset"));
+
+const img = document.getElementById("frame");
+let drag = null, pending = {dx: 0, dy: 0, zoom: 0}, sending = false;
+function flush() {
+  if (sending || (!pending.dx && !pending.dy && !pending.zoom)) return;
+  const body = pending; pending = {dx: 0, dy: 0, zoom: 0}; sending = true;
+  document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x.dataset.view === "free"));
+  post("/api/orbit", body).finally(() => { sending = false; flush(); });
+}
+img.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY}; img.setPointerCapture(e.pointerId); img.style.cursor = "grabbing"; });
+img.addEventListener("pointermove", e => {
+  if (!drag) return;
+  pending.dx += e.clientX - drag.x; pending.dy += e.clientY - drag.y;
+  drag = {x: e.clientX, y: e.clientY}; flush();
+});
+img.addEventListener("pointerup", () => { drag = null; img.style.cursor = "grab"; });
+img.addEventListener("wheel", e => { e.preventDefault(); pending.zoom += Math.sign(e.deltaY) * 0.08; flush(); }, {passive: false});
+build();
+</script>
+</body>
+</html>

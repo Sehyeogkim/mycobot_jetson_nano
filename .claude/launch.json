@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "piper-sim",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--no-project", "-q", "--python", "3.12", "--with", "mujoco", "--with", "pillow", "--with", "numpy", "python", "-I", "piper_sim/web_viewer.py"],
+      "port": 8810
+    }
+  ]
+}
