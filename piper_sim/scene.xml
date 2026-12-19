@@ -236,29 +236,30 @@
 
   <worldbody>
     <geom name="floor" size="3 3 0.05" type="plane" material="floor"/>
-    <geom size="0.003 1.63 0.0004" pos="-1.73 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="1.73 0.003 0.0004" pos="0 -1.63 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="0.003 1.63 0.0004" pos="-0.865 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="1.73 0.003 0.0004" pos="0 -0.815 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="0.003 1.63 0.0004" pos="0 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="1.73 0.003 0.0004" pos="0 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="0.003 1.63 0.0004" pos="0.865 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="1.73 0.003 0.0004" pos="0 0.815 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="0.003 1.63 0.0004" pos="1.73 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom size="1.73 0.003 0.0004" pos="0 1.63 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
-    <geom name="task_zone" size="0.4285 0.811 0.0003" pos="0.4325 0 0.0003" type="box" contype="0" conaffinity="0" group="1" rgba="1 0.62 0.2 0.22"/>
-    <camera name="top" quat="0.707107 0 0 0.707107" pos="0.05 0 3"/>
-    <camera name="overview" target="world" pos="1.9 -1.5 1.4" mode="targetbody"/>
+    <geom size="0.003 1.73 0.0004" pos="-1.63 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.63 0.003 0.0004" pos="0 -1.73 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.73 0.0004" pos="-0.815 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.63 0.003 0.0004" pos="0 -0.865 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.73 0.0004" pos="0 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.63 0.003 0.0004" pos="0 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.73 0.0004" pos="0.815 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.63 0.003 0.0004" pos="0 0.865 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="0.003 1.73 0.0004" pos="1.63 0 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom size="1.63 0.003 0.0004" pos="0 1.73 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1"/>
+    <geom name="task_zone" size="0.811 0.4285 0.0003" pos="0 -0.4325 0.0003" type="box" contype="0" conaffinity="0" group="1" rgba="1 0.62 0.2 0.22"/>
+    <camera name="cam3" quat="0 0 0.139173 0.990268" pos="0 0.1 1" fovy="58"/>
+    <camera name="top" pos="0 -0.05 3"/>
+    <camera name="overview" target="world" pos="1.5 -1.9 1.4" mode="targetbody"/>
     <light pos="0 0 3" diffuse="0.6 0.6 0.6"/>
     <light pos="1.5 -1.5 2.5" dir="-0.502519 0.502519 -0.703526" diffuse="0.3 0.3 0.3"/>
-    <body name="car_a" pos="-0.28 -0.4075 0">
-      <geom size="0.28 0.285 0.155" pos="0 0 0.155" type="box" rgba="0.93 0.93 0.92 1"/>
-      <geom size="0.075 0.03" pos="-0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
-      <geom size="0.075 0.03" pos="-0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
-      <geom size="0.075 0.03" pos="0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
-      <geom size="0.075 0.03" pos="0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+    <body name="car_a" pos="-0.4075 0.28 0">
+      <geom size="0.285 0.28 0.155" pos="0 0 0.155" type="box" rgba="0.93 0.93 0.92 1"/>
+      <geom size="0.075 0.03" pos="-0.315 -0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="-0.315 0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.315 -0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.315 0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
     </body>
-    <frame pos="-0.23 -0.4075 0.31">
+    <frame pos="-0.4075 0.23 0.31" quat="0.707107 0 0 -0.707107">
       <body name="a/base_link" childclass="a/piper" gravcomp="1">
         <inertial pos="-0.00979275 1.82906e-06 0.04101" quat="0.692988 -0.137524 -0.137826 0.69416" mass="0.162549" diaginertia="0.000269445 0.000227478 0.000221437"/>
         <geom class="a/visual" pos="7.11237e-17 -1.24937e-20 -2.63678e-16" quat="1 0 0 0" material="a/gray_mat" mesh="a/base_link"/>
@@ -361,7 +362,8 @@
                     <joint name="a/joint6" range="-3.14 3.14"/>
                     <geom class="a/visual" pos="4.87891e-18 2.63107e-18 -2.35922e-16" quat="0.707105 0 0 0.707108" material="a/gray_mat" mesh="a/link6"/>
                     <geom class="a/collision" size="0.0264136 0.0296273" pos="-0.000316499 -5.15037e-08 0.0332864" quat="0.00759712 -0.00727331 0.707074 0.707062"/>
-                    <site name="a/tcp" size="0.008" pos="0 0 0.16" group="1" rgba="0 0.6 1 1"/>
+                    <site name="a/tcp" size="0.008" pos="0 0 0.12" group="1" rgba="0 0.6 1 1"/>
+                    <camera name="a/wrist" quat="-0.16246 -0.688191 0.688191 0.16246" pos="-0.09 0 0.04" fovy="80"/>
                     <body name="a/link7" pos="0 0 0.13503" quat="1.89468e-08 1.89469e-08 0.707108 0.707105" gravcomp="1">
                       <inertial pos="-0.000277778 -0.0467673 -0.00921029" quat="0.46134 0.536174 -0.553273 0.439968" mass="0.0264823" diaginertia="0.001 0.001 0.001"/>
                       <joint name="a/joint7" class="a/finger" range="0 0.035" axis="0 0 -1"/>
@@ -384,29 +386,29 @@
         </body>
       </body>
     </frame>
-    <body name="basket_a" pos="0.17 -0.2775 0">
-      <geom size="0.1 0.15 0.002" pos="0 0 0.002" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.002 0.15 0.06" pos="-0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.002 0.15 0.06" pos="0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.1 0.002 0.06" pos="0 -0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.1 0.002 0.06" pos="0 0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+    <body name="basket_a" pos="-0.2775 -0.17 0">
+      <geom size="0.15 0.1 0.002" pos="0 0 0.002" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.1 0.06" pos="-0.148 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.1 0.06" pos="0.148 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.15 0.002 0.06" pos="0 -0.098 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.15 0.002 0.06" pos="0 0.098 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
     </body>
-    <body name="can_a" pos="0.1 -0.5475 0.0575">
+    <body name="can_a" pos="-0.5475 -0.1 0.05">
       <joint type="free"/>
-      <geom size="0.033 0.0575" type="cylinder" rgba="0.75 0.1 0.1 1" mass="0.03"/>
+      <geom size="0.028 0.05" type="cylinder" condim="4" friction="1.2 0.02 0.001" rgba="0.75 0.1 0.1 1" mass="0.03"/>
     </body>
-    <body name="ball_a" pos="0.18 -0.5475 0.033">
+    <body name="ball_a" pos="-0.5475 -0.2 0.03">
       <joint type="free"/>
-      <geom size="0.033" rgba="0.8 0.95 0.2 1" mass="0.058"/>
+      <geom size="0.03" condim="4" friction="1.2 0.02 0.001" rgba="0.8 0.95 0.2 1" mass="0.058"/>
     </body>
-    <body name="car_b" pos="-0.28 0.4075 0">
-      <geom size="0.28 0.285 0.155" pos="0 0 0.155" type="box" rgba="0.93 0.93 0.92 1"/>
-      <geom size="0.075 0.03" pos="-0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
-      <geom size="0.075 0.03" pos="-0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
-      <geom size="0.075 0.03" pos="0.19 -0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
-      <geom size="0.075 0.03" pos="0.19 0.315 0.075" quat="0.707107 0.707107 0 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+    <body name="car_b" pos="0.4075 0.28 0">
+      <geom size="0.285 0.28 0.155" pos="0 0 0.155" type="box" rgba="0.93 0.93 0.92 1"/>
+      <geom size="0.075 0.03" pos="-0.315 -0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="-0.315 0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.315 -0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
+      <geom size="0.075 0.03" pos="0.315 0.19 0.075" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.1 0.1 0.1 1"/>
     </body>
-    <frame pos="-0.23 0.4075 0.31">
+    <frame pos="0.4075 0.23 0.31" quat="0.707107 0 0 -0.707107">
       <body name="b/base_link" childclass="b/piper" gravcomp="1">
         <inertial pos="-0.00979275 1.82906e-06 0.04101" quat="0.692988 -0.137524 -0.137826 0.69416" mass="0.162549" diaginertia="0.000269445 0.000227478 0.000221437"/>
         <geom class="b/visual" pos="7.11237e-17 -1.24937e-20 -2.63678e-16" quat="1 0 0 0" material="b/gray_mat" mesh="b/base_link"/>
@@ -509,7 +511,8 @@
                     <joint name="b/joint6" range="-3.14 3.14"/>
                     <geom class="b/visual" pos="4.87891e-18 2.63107e-18 -2.35922e-16" quat="0.707105 0 0 0.707108" material="b/gray_mat" mesh="b/link6"/>
                     <geom class="b/collision" size="0.0264136 0.0296273" pos="-0.000316499 -5.15037e-08 0.0332864" quat="0.00759712 -0.00727331 0.707074 0.707062"/>
-                    <site name="b/tcp" size="0.008" pos="0 0 0.16" group="1" rgba="0 0.6 1 1"/>
+                    <site name="b/tcp" size="0.008" pos="0 0 0.12" group="1" rgba="0 0.6 1 1"/>
+                    <camera name="b/wrist" quat="-0.16246 -0.688191 0.688191 0.16246" pos="-0.09 0 0.04" fovy="80"/>
                     <body name="b/link7" pos="0 0 0.13503" quat="1.89468e-08 1.89469e-08 0.707108 0.707105" gravcomp="1">
                       <inertial pos="-0.000277778 -0.0467673 -0.00921029" quat="0.46134 0.536174 -0.553273 0.439968" mass="0.0264823" diaginertia="0.001 0.001 0.001"/>
                       <joint name="b/joint7" class="b/finger" range="0 0.035" axis="0 0 -1"/>
@@ -532,20 +535,20 @@
         </body>
       </body>
     </frame>
-    <body name="basket_b" pos="0.17 0.5375 0">
-      <geom size="0.1 0.15 0.002" pos="0 0 0.002" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.002 0.15 0.06" pos="-0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.002 0.15 0.06" pos="0.098 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.1 0.002 0.06" pos="0 -0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
-      <geom size="0.1 0.002 0.06" pos="0 0.148 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+    <body name="basket_b" pos="0.5375 -0.17 0">
+      <geom size="0.15 0.1 0.002" pos="0 0 0.002" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.1 0.06" pos="-0.148 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.002 0.1 0.06" pos="0.148 0 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.15 0.002 0.06" pos="0 -0.098 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
+      <geom size="0.15 0.002 0.06" pos="0 0.098 0.06" type="box" rgba="0.75 0.88 0.95 0.35"/>
     </body>
-    <body name="can_b" pos="0.1 0.2675 0.0575">
+    <body name="can_b" pos="0.2675 -0.1 0.05">
       <joint type="free"/>
-      <geom size="0.033 0.0575" type="cylinder" rgba="0.75 0.1 0.1 1" mass="0.03"/>
+      <geom size="0.028 0.05" type="cylinder" condim="4" friction="1.2 0.02 0.001" rgba="0.75 0.1 0.1 1" mass="0.03"/>
     </body>
-    <body name="ball_b" pos="0.18 0.2675 0.033">
+    <body name="ball_b" pos="0.2675 -0.2 0.03">
       <joint type="free"/>
-      <geom size="0.033" rgba="0.8 0.95 0.2 1" mass="0.058"/>
+      <geom size="0.03" condim="4" friction="1.2 0.02 0.001" rgba="0.8 0.95 0.2 1" mass="0.058"/>
     </body>
   </worldbody>
 
@@ -577,7 +580,7 @@
   </actuator>
 
   <keyframe>
-    <key name="a/home" qpos="0 1.57 -1.3485 0 0 0 0 0 0.1 -0.5475 0.0575 1 0 0 0 0.18 -0.5475 0.033 1 0 0 0 0 0 0 0 0 0 0 0 0.1 0.2675 0.0575 1 0 0 0 0.18 0.2675 0.033 1 0 0 0" ctrl="0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0"/>
-    <key name="b/home" qpos="0 0 0 0 0 0 0 0 0.1 -0.5475 0.0575 1 0 0 0 0.18 -0.5475 0.033 1 0 0 0 0 1.57 -1.3485 0 0 0 0 0 0.1 0.2675 0.0575 1 0 0 0 0.18 0.2675 0.033 1 0 0 0" ctrl="0 0 0 0 0 0 0 0 1.57 -1.3485 0 0 0 0"/>
+    <key name="a/home" qpos="0 1.57 -1.3485 0 0 0 0 0 -0.5475 -0.1 0.05 1 0 0 0 -0.5475 -0.2 0.03 1 0 0 0 0 0 0 0 0 0 0 0 0.2675 -0.1 0.05 1 0 0 0 0.2675 -0.2 0.03 1 0 0 0" ctrl="0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0"/>
+    <key name="b/home" qpos="0 0 0 0 0 0 0 0 -0.5475 -0.1 0.05 1 0 0 0 -0.5475 -0.2 0.03 1 0 0 0 0 1.57 -1.3485 0 0 0 0 0 0.2675 -0.1 0.05 1 0 0 0 0.2675 -0.2 0.03 1 0 0 0" ctrl="0 0 0 0 0 0 0 0 1.57 -1.3485 0 0 0 0"/>
   </keyframe>
 </mujoco>

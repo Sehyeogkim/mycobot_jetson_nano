@@ -1,13 +1,15 @@
-"""Live MuJoCo viewer for piper_sim/scene.xml in the browser.
+"""Live MuJoCo viewer + policy runner for piper_sim/scene.xml in the browser.
 
     python piper_sim/web_viewer.py            # http://127.0.0.1:8810
 
-One thread steps the physics in real time and renders JPEG frames; the page shows them as an MJPEG stream and
-sends joint targets from sliders. Drag on the picture to orbit, wheel to zoom. Localhost only.
+The main thread steps the physics in real time (calling the running policy at 20 Hz) and renders JPEG frames:
+a big orbitable view plus the three policy cameras (third-person cam3 and both wrist cameras). The page shows
+them as MJPEG streams, has joint sliders, and start/stop for a policy. Localhost only.
 """
 import io
 import json
 import pathlib
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,76 +19,83 @@ import numpy as np
 from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from sim_env import POLICY_CAMS, SimEnv  # noqa: E402
+from policy import POLICIES  # noqa: E402
+
 PORT = 8810
 W, H, FPS = 1024, 640, 20
-HOME = [0, 1.57, -1.3485, 0, 0, 0]
-ARMS = "ab"
+VIEWS = ("free", "cam3", "top", "overview")
 
 
-class Sim:
+def jpeg(img, q=80):
+    buf = io.BytesIO()
+    Image.fromarray(img).save(buf, format="JPEG", quality=q)
+    return buf.getvalue()
+
+
+class Viewer:
     def __init__(self):
-        self.m = mujoco.MjModel.from_xml_path(str(HERE / "scene.xml"))
-        self.d = mujoco.MjData(self.m)
+        self.env = SimEnv(img_size=(240, 320))
+        self.m, self.d = self.env.m, self.env.d
         self.lock = threading.Lock()
-        self.frame = b""
+        self.frames = {"main": b""}
         self.frame_id = 0
         self.view = "free"
         self.cam = mujoco.MjvCamera()
-        self.cam.lookat[:] = [0.1, 0.0, 0.25]
-        self.cam.distance, self.cam.azimuth, self.cam.elevation = 2.6, 215.0, -32.0
-        self.reset()
-
-    def reset(self):
-        with self.lock:
-            mujoco.mj_resetData(self.m, self.d)
-            for arm in ARMS:
-                for j, v in enumerate(HOME, 1):
-                    self.d.joint(f"{arm}/joint{j}").qpos = v
-                    self.d.actuator(f"{arm}/joint{j}").ctrl = v
-            mujoco.mj_forward(self.m, self.d)
+        self.cam.lookat[:] = [0.0, -0.1, 0.25]
+        self.cam.distance, self.cam.azimuth, self.cam.elevation = 2.6, 125.0, -32.0
+        self.error = ""
 
     def set_ctrl(self, name, value):
         with self.lock:
+            if self.env.running:
+                return
             a = self.m.actuator(name)
             lo, hi = self.m.actuator_ctrlrange[a.id]
             self.d.ctrl[a.id] = float(np.clip(value, lo, hi))
 
     def state(self):
         with self.lock:
-            out = {"time": round(self.d.time, 2), "ctrl": {}, "tcp": {}, "objects": {}}
+            out = {"time": round(self.d.time, 2), "ctrl": {}, "tcp": {}, "objects": {}, **self.env.status(),
+                   "error": self.error}
             for i in range(self.m.nu):
-                a = self.m.actuator(i)
                 lo, hi = self.m.actuator_ctrlrange[i]
                 q = self.d.qpos[self.m.jnt_qposadr[self.m.actuator_trnid[i, 0]]]
-                out["ctrl"][a.name] = dict(target=float(self.d.ctrl[i]), q=float(q), lo=float(lo), hi=float(hi))
-            for arm in ARMS:
+                out["ctrl"][self.m.actuator(i).name] = dict(target=float(self.d.ctrl[i]), q=float(q),
+                                                            lo=float(lo), hi=float(hi))
+            for arm in "ab":
                 out["tcp"][arm] = (self.d.site(f"{arm}/tcp").xpos * 100).round(1).tolist()
             for b in ("can_a", "ball_a", "can_b", "ball_b"):
                 out["objects"][b] = (self.d.body(b).xpos * 100).round(1).tolist()
             return out
 
     def run(self):
-        renderer = mujoco.Renderer(self.m, height=H, width=W)
+        main_r = mujoco.Renderer(self.m, height=H, width=W)
         opt = mujoco.MjvOption()
         opt.sitegroup[:] = 1
-        dt_frame, next_t = 1.0 / FPS, time.perf_counter()
+        dt, next_t = 1.0 / FPS, time.perf_counter()
         while True:
             with self.lock:
-                t_end = self.d.time + dt_frame
-                while self.d.time < t_end:
-                    mujoco.mj_step(self.m, self.d)
+                try:
+                    self.env.step(dt)
+                except Exception as e:          # a broken user policy must not kill the viewer
+                    self.env.stop()
+                    self.error = f"policy stopped: {type(e).__name__}: {e}"
                 cam = self.cam if self.view == "free" else self.view
-                renderer.update_scene(self.d, camera=cam, scene_option=opt)
-            buf = io.BytesIO()
-            Image.fromarray(renderer.render()).save(buf, format="JPEG", quality=80)
-            self.frame, self.frame_id = buf.getvalue(), self.frame_id + 1
-            next_t += dt_frame
+                main_r.update_scene(self.d, camera=cam, scene_option=opt)
+                main = main_r.render()
+                small = {c: self.env.render(c) for c in POLICY_CAMS}
+            frames = {"main": jpeg(main)}
+            frames.update({c: jpeg(img, 75) for c, img in small.items()})
+            self.frames, self.frame_id = frames, self.frame_id + 1
+            next_t += dt
             time.sleep(max(0.0, next_t - time.perf_counter()))
             if time.perf_counter() - next_t > 1.0:
                 next_t = time.perf_counter()
 
 
-SIM = Sim()
+V = Viewer()
 PAGE = (HERE / "web_viewer.html").read_text()
 
 
@@ -111,8 +120,13 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif self.path == "/api/state":
-            self._json(SIM.state())
-        elif self.path.startswith("/stream"):
+            self._json(V.state())
+        elif self.path == "/api/policies":
+            self._json({k: v.name for k, v in POLICIES.items()})
+        elif self.path.startswith("/stream/"):
+            key = self.path[len("/stream/"):].split("?")[0].replace("_", "/")
+            if key not in ("main",) + POLICY_CAMS:
+                return self._json({"error": "unknown stream"}, 404)
             self.send_response(200)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
             self.send_header("Cache-Control", "no-store")
@@ -120,10 +134,10 @@ class Handler(BaseHTTPRequestHandler):
             last = -1
             try:
                 while True:
-                    if SIM.frame_id == last:
+                    if V.frame_id == last:
                         time.sleep(0.01)
                         continue
-                    last, jpg = SIM.frame_id, SIM.frame
+                    last, jpg = V.frame_id, V.frames.get(key, b"")
                     self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
                                      + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
             except (BrokenPipeError, ConnectionResetError):
@@ -139,22 +153,37 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "bad json"}, 400)
         if self.path == "/api/ctrl":
             try:
-                SIM.set_ctrl(str(req["name"]), float(req["value"]))
+                V.set_ctrl(str(req["name"]), float(req["value"]))
             except (KeyError, ValueError, TypeError) as e:
                 return self._json({"error": str(e)}, 400)
         elif self.path == "/api/reset":
-            SIM.reset()
+            with V.lock:
+                V.env.reset()
+                V.error = ""
+        elif self.path == "/api/policy":
+            action = req.get("action")
+            with V.lock:
+                if action == "start":
+                    name = str(req.get("name", "scripted"))
+                    if name not in POLICIES:          # only the built-in list from the page
+                        return self._json({"error": "unknown policy"}, 400)
+                    V.error = ""
+                    V.env.start(name)
+                elif action == "stop":
+                    V.env.stop()
+                else:
+                    return self._json({"error": "action must be start or stop"}, 400)
         elif self.path == "/api/view":
             v = str(req.get("view", "free"))
-            if v not in ("free", "top", "overview"):
+            if v not in VIEWS:
                 return self._json({"error": "unknown view"}, 400)
-            SIM.view = v
+            V.view = v
         elif self.path == "/api/orbit":
-            with SIM.lock:
-                SIM.view = "free"
-                SIM.cam.azimuth -= float(req.get("dx", 0)) * 0.3
-                SIM.cam.elevation = float(np.clip(SIM.cam.elevation - float(req.get("dy", 0)) * 0.3, -89, 5))
-                SIM.cam.distance = float(np.clip(SIM.cam.distance * (1 + float(req.get("zoom", 0))), 0.5, 6))
+            with V.lock:
+                V.view = "free"
+                V.cam.azimuth -= float(req.get("dx", 0)) * 0.3
+                V.cam.elevation = float(np.clip(V.cam.elevation - float(req.get("dy", 0)) * 0.3, -89, 5))
+                V.cam.distance = float(np.clip(V.cam.distance * (1 + float(req.get("zoom", 0))), 0.5, 6))
         else:
             return self._json({"error": "not found"}, 404)
         self._json({"ok": True})
@@ -165,7 +194,7 @@ def main():
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print(f"PIPER sim viewer: http://127.0.0.1:{PORT}", flush=True)
-    SIM.run()   # physics + rendering stay on the main thread (macOS OpenGL prefers it)
+    V.run()   # physics + rendering stay on the main thread (macOS OpenGL prefers it)
 
 
 if __name__ == "__main__":

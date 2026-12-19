@@ -1,0 +1,119 @@
+"""The sim + policy loop shared by the browser viewer and headless runs.
+
+    python piper_sim/sim_env.py scripted 60     # run a policy headless for 60 s of sim time, print the result
+"""
+import pathlib
+import sys
+
+import mujoco
+import numpy as np
+
+HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from policy import CONTROL_HZ, HOME, GRIP_OPEN, load_policy  # noqa: E402
+
+ARMS = ("a", "b")
+OBJECTS = ("can_a", "ball_a", "can_b", "ball_b")
+POLICY_CAMS = ("cam3", "a/wrist", "b/wrist")
+
+
+class SimEnv:
+    def __init__(self, img_size=(240, 320)):
+        self.m = mujoco.MjModel.from_xml_path(str(HERE / "scene.xml"))
+        self.d = mujoco.MjData(self.m)
+        self.img_size = img_size
+        self._renderer = None
+        self.policy = None
+        self.running = False
+        self.reset()
+
+    # ---- scene
+    def reset(self):
+        mujoco.mj_resetData(self.m, self.d)
+        for arm in ARMS:
+            for j, v in enumerate(HOME, 1):
+                self.d.joint(f"{arm}/joint{j}").qpos = v
+            self.apply({arm: list(HOME) + [GRIP_OPEN] for arm in ARMS})
+        mujoco.mj_forward(self.m, self.d)
+        self.running = False
+        self.next_ctrl = 0.0
+
+    def apply(self, action):
+        for arm, a in action.items():
+            for j in range(6):
+                self.d.actuator(f"{arm}/joint{j + 1}").ctrl = a[j]
+            self.d.actuator(f"{arm}/gripper").ctrl = a[6]
+
+    def in_basket(self, obj):
+        arm = obj[-1]
+        b = self.m.body(f"basket_{arm}")
+        half = np.abs(self.m.geom_size[b.geomadr[0]][:2])        # floor plate half size
+        p = self.d.body(obj).xpos - self.d.body(f"basket_{arm}").xpos
+        return bool(abs(p[0]) < half[0] and abs(p[1]) < half[1] and p[2] < 0.12)
+
+    # ---- observation
+    def obs(self, with_images=False):
+        o = {"time": self.d.time, "qpos": {}, "objects": {}, "baskets": {}}
+        for arm in ARMS:
+            q = [float(self.d.joint(f"{arm}/joint{j}").qpos[0]) for j in range(1, 7)]
+            o["qpos"][arm] = q + [float(self.d.joint(f"{arm}/joint7").qpos[0])]
+            o["baskets"][arm] = self.d.body(f"basket_{arm}").xpos.tolist()
+        for name in OBJECTS:
+            o["objects"][name] = self.d.body(name).xpos.tolist()
+        if with_images:
+            o["images"] = {c: self.render(c) for c in POLICY_CAMS}
+        return o
+
+    def render(self, camera):
+        if self._renderer is None:
+            self._renderer = mujoco.Renderer(self.m, height=self.img_size[0], width=self.img_size[1])
+            self._opt = mujoco.MjvOption()
+            self._opt.sitegroup[:] = 0
+        self._renderer.update_scene(self.d, camera=camera, scene_option=self._opt)
+        return self._renderer.render()
+
+    # ---- policy
+    def start(self, name):
+        self.policy = load_policy(name)
+        self.policy.reset(self.m, self.d)
+        self.running = True
+        self.next_ctrl = self.d.time
+
+    def stop(self):
+        self.running = False
+
+    def step(self, duration):
+        """Advance physics by duration seconds, calling the policy at CONTROL_HZ while running."""
+        t_end = self.d.time + duration
+        while self.d.time < t_end:
+            if self.running and self.d.time >= self.next_ctrl:
+                self.apply(self.policy.act(self.obs(self.policy.needs_images)))
+                self.next_ctrl += 1.0 / CONTROL_HZ
+            mujoco.mj_step(self.m, self.d)
+
+    def status(self):
+        return {
+            "running": self.running,
+            "policy": self.policy.name if self.policy else None,
+            "phase": self.policy.status() if self.policy else "",
+            "in_basket": {o: self.in_basket(o) for o in OBJECTS},
+        }
+
+
+def main():
+    name = sys.argv[1] if len(sys.argv) > 1 else "scripted"
+    seconds = float(sys.argv[2]) if len(sys.argv) > 2 else 60
+    env = SimEnv()
+    env.start(name)
+    t = 0.0
+    while t < seconds:
+        env.step(5.0)
+        t += 5.0
+        s = env.status()
+        print(f"t={env.d.time:5.1f}s  {s['phase']}  in basket: {[o for o, v in s['in_basket'].items() if v]}")
+    for o in OBJECTS:
+        print(f"{o:7s} at {(env.d.body(o).xpos * 100).round(1)} cm  in basket: {env.in_basket(o)}")
+
+
+if __name__ == "__main__":
+    main()

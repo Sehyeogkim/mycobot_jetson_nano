@@ -5,30 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIPER 2-arm sim</title>
 <style>
-  :root { color-scheme: light; --ink:#1e2430; --muted:#5a6170; --line:#d6d3c8; --accent:#1f5fbf; }
+  :root { color-scheme: light; --ink:#1e2430; --muted:#5a6170; --line:#d6d3c8; --accent:#1f5fbf; --ok:#1d7a46; --warn:#b4500a; }
   body { margin:0; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; color:var(--ink); background:#f6f5f0; }
-  header { padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; border-bottom:1px solid var(--line); background:#fff; }
-  h1 { font-size:18px; margin:0 12px 0 0; }
-  button { font:inherit; font-size:14px; padding:8px 14px; min-height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  header { padding:12px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; border-bottom:1px solid var(--line); background:#fff; }
+  h1 { font-size:18px; margin:0 10px 0 0; }
+  h2 { font-size:15px; margin:0; }
+  button, select { font:inherit; font-size:14px; padding:8px 14px; min-height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
   button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  .group { display:flex; flex-wrap:wrap; gap:6px; }
   main { display:flex; flex-wrap:wrap; gap:16px; padding:16px 20px; }
-  .view { flex: 999 1 640px; min-width:0; }
-  #frame { width:100%; max-width:1024px; aspect-ratio:1024/640; display:block; background:#222; border-radius:8px; cursor:grab; user-select:none; }
-  .hint { font-size:13px; color:var(--muted); margin:6px 0 0; }
-  aside { flex: 1 1 320px; display:flex; flex-direction:column; gap:16px; }
+  .view { flex: 999 1 640px; min-width:0; display:flex; flex-direction:column; gap:12px; }
+  #frame { width:100%; max-width:1024px; aspect-ratio:1024/640; display:block; background:#222; border-radius:8px; cursor:grab; user-select:none; touch-action:none; }
+  .hint { font-size:13px; color:var(--muted); margin:0; }
+  .cams { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px; max-width:1024px; }
+  figure { margin:0; }
+  figure img { width:100%; aspect-ratio:4/3; display:block; background:#222; border-radius:6px; }
+  figcaption { font-size:12px; color:var(--muted); margin-top:4px; }
+  aside { flex: 1 1 320px; display:flex; flex-direction:column; gap:14px; }
   fieldset { border:1px solid var(--line); border-radius:10px; background:#fff; padding:10px 14px 12px; margin:0; }
   legend { font-weight:700; padding:0 4px; }
   .row { display:grid; grid-template-columns: 74px 1fr 64px; gap:8px; align-items:center; font-size:13px; margin:4px 0; }
   .row input { width:100%; }
   .num { font-variant-numeric: tabular-nums; text-align:right; color:var(--muted); }
   pre { font-size:12px; margin:0; white-space:pre-wrap; color:var(--muted); }
+  .policy { display:flex; flex-direction:column; gap:10px; }
+  .policy .group { align-items:center; }
+  #phase { font-size:13px; }
+  .objs { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:4px 12px; font-size:13px; }
+  .yes { color:var(--ok); font-weight:600; }
+  .no { color:var(--muted); }
+  #err { color:#b3261e; font-size:13px; }
 </style>
 </head>
 <body>
 <header>
   <h1>PIPER 2-arm sim</h1>
-  <div role="group" aria-label="카메라">
+  <div class="group" role="group" aria-label="큰 화면 시점">
     <button data-view="free" aria-pressed="true">자유 시점</button>
+    <button data-view="cam3" aria-pressed="false">3인칭 카메라</button>
     <button data-view="top" aria-pressed="false">위에서</button>
     <button data-view="overview" aria-pressed="false">전체</button>
   </div>
@@ -37,17 +53,38 @@
 </header>
 <main>
   <div class="view">
-    <img id="frame" src="/stream" alt="MuJoCo 시뮬레이션 화면" draggable="false">
-    <p class="hint">화면을 끌면 시점이 돌고, 휠로 확대/축소해요. 슬라이더는 관절 목표각(도)이고, 그리퍼는 벌림(mm)이에요.</p>
+    <img id="frame" src="/stream/main" alt="MuJoCo 시뮬레이션 화면" draggable="false">
+    <p class="hint">화면을 끌면 시점이 돌고, 휠로 확대/축소해요. 좌표는 도면과 같아요: 오른쪽 +x, 위(차 쪽) +y, 바닥 z = 0.</p>
+    <h2>정책이 보는 카메라</h2>
+    <div class="cams">
+      <figure><img src="/stream/cam3" alt="3인칭 카메라 화면"><figcaption>3인칭 (차 사이, 높이 100 cm)</figcaption></figure>
+      <figure><img src="/stream/a_wrist" alt="로봇 A 손목 카메라 화면"><figcaption>로봇 A 손목 (위치는 추정)</figcaption></figure>
+      <figure><img src="/stream/b_wrist" alt="로봇 B 손목 카메라 화면"><figcaption>로봇 B 손목 (위치는 추정)</figcaption></figure>
+    </div>
   </div>
   <aside>
-    <fieldset id="arm-a"><legend>로봇 A (왼쪽)</legend></fieldset>
-    <fieldset id="arm-b"><legend>로봇 B (오른쪽)</legend></fieldset>
-    <fieldset><legend>상태 (cm, 원점 = 타일 네 칸 만나는 점)</legend><pre id="state">…</pre></fieldset>
+    <fieldset class="policy"><legend>정책</legend>
+      <div class="group">
+        <label for="policy" class="hint">정책</label>
+        <select id="policy"></select>
+      </div>
+      <div class="group">
+        <button id="start" class="primary">시작</button>
+        <button id="stop">정지</button>
+        <button id="restart">리셋 후 시작</button>
+      </div>
+      <div id="phase">대기 중</div>
+      <div class="objs" id="objs"></div>
+      <div id="err" role="alert"></div>
+    </fieldset>
+    <fieldset id="arm-a"><legend>로봇 A (왼쪽, x &lt; 0)</legend></fieldset>
+    <fieldset id="arm-b"><legend>로봇 B (오른쪽, x &gt; 0)</legend></fieldset>
+    <fieldset><legend>상태 (cm)</legend><pre id="state">…</pre></fieldset>
   </aside>
 </main>
 <script>
 const HOME = [0, 1.57, -1.3485, 0, 0, 0];
+const NAMES = {can_a: "A 캔", ball_a: "A 공", can_b: "B 캔", ball_b: "B 공"};
 const post = (path, body) => fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body||{})});
 const sliders = {};
 
@@ -56,6 +93,11 @@ function toUi(name, v) { return isGripper(name) ? v * 1000 : v * 180 / Math.PI; 
 function fromUi(name, v) { return isGripper(name) ? v / 1000 : v * Math.PI / 180; }
 
 async function build() {
+  const pols = await (await fetch("/api/policies")).json();
+  const sel = document.getElementById("policy");
+  for (const [k, label] of Object.entries(pols)) {
+    const o = document.createElement("option"); o.value = k; o.textContent = label; sel.append(o);
+  }
   const s = await (await fetch("/api/state")).json();
   for (const [name, c] of Object.entries(s.ctrl)) {
     const arm = name.split("/")[0];
@@ -67,8 +109,7 @@ async function build() {
     label.textContent = name.split("/")[1];
     const input = document.createElement("input");
     input.type = "range"; input.id = id;
-    input.min = toUi(name, c.lo); input.max = toUi(name, c.hi);
-    input.step = isGripper(name) ? 0.5 : 0.5;
+    input.min = toUi(name, c.lo); input.max = toUi(name, c.hi); input.step = 0.5;
     input.value = toUi(name, c.target);
     const num = document.createElement("span");
     num.className = "num";
@@ -85,23 +126,43 @@ async function poll() {
     const s = await (await fetch("/api/state")).json();
     for (const [name, c] of Object.entries(s.ctrl)) {
       const sl = sliders[name]; if (!sl) continue;
+      sl.input.disabled = s.running;
       sl.num.textContent = toUi(name, c.q).toFixed(1) + (isGripper(name) ? " mm" : "°");
-      if (document.activeElement !== sl.input) sl.input.value = toUi(name, c.target);
+      if (document.activeElement !== sl.input || s.running) sl.input.value = toUi(name, c.target);
     }
+    document.getElementById("phase").textContent = s.running ? `실행 중 · ${s.phase}` : (s.policy ? `정지됨 · ${s.phase}` : "대기 중");
+    document.getElementById("start").disabled = s.running;
+    document.getElementById("stop").disabled = !s.running;
+    document.getElementById("home").disabled = s.running;
+    const objs = document.getElementById("objs");
+    objs.replaceChildren(...Object.entries(s.in_basket).map(([o, v]) => {
+      const el = document.createElement("div");
+      el.className = v ? "yes" : "no";
+      el.textContent = `${NAMES[o]}: ${v ? "바구니 안" : "밖"}`;
+      return el;
+    }));
+    document.getElementById("err").textContent = s.error || "";
     const f = v => v.map(x => x.toFixed(1).padStart(6)).join(" ");
-    let t = `t = ${s.time.toFixed(1)} s\n`;
-    for (const [a, p] of Object.entries(s.tcp)) t += `tcp ${a}     ${f(p)}\n`;
+    let t = `t = ${s.time.toFixed(1)} s        x      y      z\n`;
+    for (const [a, p] of Object.entries(s.tcp)) t += `grip ${a}   ${f(p)}\n`;
     for (const [o, p] of Object.entries(s.objects)) t += `${o.padEnd(8)} ${f(p)}\n`;
     document.getElementById("state").textContent = t;
   } catch (e) {}
   setTimeout(poll, 250);
 }
 
+const policyName = () => document.getElementById("policy").value;
+document.getElementById("start").addEventListener("click", () => post("/api/policy", {action: "start", name: policyName()}));
+document.getElementById("stop").addEventListener("click", () => post("/api/policy", {action: "stop"}));
+document.getElementById("restart").addEventListener("click", async () => {
+  await post("/api/reset");
+  post("/api/policy", {action: "start", name: policyName()});
+});
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
   post("/api/view", {view: b.dataset.view});
 }));
-document.getElementById("home").addEventListener("click", async () => {
+document.getElementById("home").addEventListener("click", () => {
   for (const arm of ["a", "b"]) HOME.forEach((v, i) => post("/api/ctrl", {name: `${arm}/joint${i + 1}`, value: v}));
 });
 document.getElementById("reset").addEventListener("click", () => post("/api/reset"));
