@@ -295,3 +295,132 @@ After the drop, the ball rolls to a corner of the box: the ball has no rolling r
 - An end-effector velocity mode is a small addition: `cur += v · dt` each tick, plus a gripper open/close.
 - `TaskEnv.obs(with_images=True)` already gives the three camera images, the joint states (6 + gripper per arm) and
   the task state, and `act()` returns the 7-per-arm action. Recording a demo means saving those each tick.
+
+## Teleop and demo recording for Task 1 (NOR-206, 2026-12-20)
+
+Drive the two PIPER arms in the box task with a PS VR2 Sense controller or the keyboard, watch the cameras in a
+browser, and record LeRobot episodes. The code is in `teleop/`. No shared sim file was changed.
+
+### Start
+
+```bash
+.venv/bin/python piper_sim/teleop/teleop.py                    # keyboard; open http://127.0.0.1:8811/ and click the page
+.venv/bin/python piper_sim/teleop/teleop.py --input sense      # PS VR2 Sense (keyboard still works as a fallback)
+```
+
+- Useful options:
+  - `--root DIR`: dataset folder (default `piper_sim/datasets/box_ball`, which is gitignored).
+  - `--seed N`: first scene (default 5000). A reset moves to the next seed.
+  - `--headless`: no browser viewer; images are rendered only while recording.
+  - `--sensor-fx`: D435 noise on the images.
+- The viewer is bound to 127.0.0.1 only. It shows cam3 large, both wrist cameras, and status pills: input, active arm,
+  REC and frame count, ball in box / lid angle / SUCCESS, seed, episodes saved, and loop rate.
+- Ctrl+C or a kill signal discards an open recording, so no half-written episode is left behind.
+
+### Controls
+
+| Sense (right) | Keyboard | Action |
+|---|---|---|
+| stick | W A S D | move the hand in x/y, in cam3's picture frame (up = away from cam3) |
+| R2 trigger | Down arrow | move down (analog on the trigger) |
+| circle (hold) | Up arrow | move up |
+| grip (R1) held | Space held | close the gripper; release to open |
+| cross, short press | Enter | start recording / save the episode |
+| cross, long press (1 s) | Backspace | discard the current recording |
+| stick click, short | Tab | switch arm A ↔ B |
+| stick click, long (1 s) | N | reset the scene with the next seed (discards an open recording) |
+| — | Shift held | slow mode (×0.3) |
+
+- Limits: 0.12 m/s in x/y and 0.10 m/s in z. Deadzone 0.12 on the stick and 0.08 on the trigger, then an expo curve
+  for fine control near the centre.
+- With both controllers connected, left drives arm A and right drives arm B at the same time. Arm switching is then
+  off.
+  - The left controller's button names in `sense_pair.m` are a GUESS. Check them with `./sense_pair --list`.
+- How a command reaches the arm: `WaypointArm.servo()` in `tasks/base.py` does `cur += v·dt`, clamps to the workspace,
+  and solves the same IK the scripted policy uses (gripper pointing down).
+  - The target does not run away from the hand. If IK misses by more than 1 cm, the target stays put. If the hand is
+    blocked (by the box or a car), the target can't lead it by more than 3 cm.
+- Both arms start each episode in a READY pose: hand over its own car's front edge, gripper down.
+
+### Controller bridge (macOS)
+
+```bash
+cd piper_sim/teleop/controller
+clang -fobjc-arc -framework Foundation -framework GameController sense_pair.m -o sense_pair
+./sense_pair --list      # lists connected controllers and their button names
+```
+
+- `sense_pair` prints one JSON line per frame at 60 Hz: `{"R": {...} | null, "L": {...} | null}`. `teleop.py --input
+  sense` starts it itself.
+- `sense-gc.m` and `bridge.mjs` are the original right-hand-only bridge from the Air, copied unchanged for reference.
+- The binaries are gitignored.
+
+### Data
+
+- **Format:** LeRobotDataset **v2.1** (`codebase_version` "v2.1"). lerobot 0.1–0.3.x reads it directly. lerobot ≥ 0.4
+  uses v3.0; convert with `python -m lerobot.datasets.v30.convert_dataset_v21_to_v30`.
+- **Layout:**
+  - `meta/info.json`, `tasks.jsonl`, `episodes.jsonl`, `episodes_stats.jsonl`
+  - `data/chunk-000/episode_NNNNNN.parquet`
+  - `videos/chunk-000/observation.images.{cam3,a_wrist,b_wrist}/episode_NNNNNN.mp4` (h264)
+- **Features, at 20 fps:**
+
+| key | shape | content |
+|---|---|---|
+| `observation.images.cam3` | 180×320×3 | third-person D435 view |
+| `observation.images.a_wrist`, `b_wrist` | 240×320×3 | wrist cameras |
+| `observation.state` | 14 | per arm: 6 joints (rad) and the gripper opening (m), A then B |
+| `observation.tcp` | 6 | tcp xyz of A, then B (m) |
+| `observation.environment_state` | 8 | ball xyz, box xyz, box yaw, lid angle (privileged; leave it out for training) |
+| `action` | 14 | joint targets and gripper command sent to the sim, same layout as the state |
+| `action.tcp_target` | 6 | the Cartesian target behind the action |
+| `next.reward`, `next.done`, `next.success` | 1 | reward and success are 1 when the task check passes |
+
+- Each line of `episodes.jsonl` also carries `source` (teleop / scripted), `seed`, `input`, `success` and `lid_deg`.
+  Every saved episode is kept, including failed ones, so filter on `success` when needed.
+- Each frame's observation is recorded before its action is applied.
+
+### Scripted demos in the same format
+
+```bash
+.venv/bin/python piper_sim/teleop/export_scripted.py --episodes 20 --first-seed 100     # appends to datasets/box_ball
+```
+
+- This runs `BoxBallPolicy` from the READY pose through the same session, cameras and writer, with `source` "scripted".
+  The dataset can be appended to again later with teleop episodes.
+- From READY, B now first lifts to 0.36 m, travels level to above the lid, and only then goes down. A straight line
+  from READY cut through the front corner of its car and failed 3 of 20 seeds.
+  - These steps are added only when B starts below 0.36 m. From HOME (0.68 m) the plan is exactly the committed one.
+  - Task eval from HOME is still 20/20, and 200/200 on seeds 1000–1199. From READY it is 20/20 and 200/200.
+
+### Testing without hardware
+
+```bash
+.venv/bin/python piper_sim/teleop/make_fake_stream.py --seed 5000      # writes teleop/fake_streams/three_episodes.jsonl
+.venv/bin/python piper_sim/teleop/teleop.py --input replay:piper_sim/teleop/fake_streams/three_episodes.jsonl \
+    --headless --lockstep --seed 5000 --root piper_sim/datasets/fake_test
+.venv/bin/python piper_sim/teleop/verify_dataset.py piper_sim/datasets/fake_test
+```
+
+- `make_fake_stream.py` is a scripted "operator". It produces the raw right-hand controller JSON a person would: stick,
+  trigger, circle, grip, cross and stick click.
+  - It records 3 episodes on seeds 5001, 5003 and 5004, plus one discarded attempt on 5002.
+  - It switches arms with the stick click, through the same Mapper and session as the live tool.
+- The replay saves 3 episodes, all successful (616, 627 and 618 frames).
+- `verify_dataset.py`:
+  - checks the structure with pyarrow and ffprobe (meta agrees, indices are contiguous, timestamps are i/fps, video
+    frame counts match);
+  - when lerobot imports, loads the dataset with `LeRobotDataset` and decodes frames from the start, middle and end of
+    every episode.
+- Checked with lerobot 0.3.3 (Python 3.12, torch 2.7.1) on 3 teleop + 3 scripted episodes, and on the 20 scripted
+  episodes. Both loaded.
+  - That lerobot needs PyAV < 14 for `video_backend="pyav"` (13.1 works): torchvision 0.22 passes an argument PyAV 14+
+    removed.
+
+### Not tested yet (needs Jeff)
+
+- A real Sense controller: none is paired with the mac mini.
+- To test it:
+  1. Pair the right Sense, and the left one if available, with this Mac over Bluetooth.
+  2. Build `sense_pair`, run `./sense_pair --list`, and allow input monitoring if macOS asks.
+  3. Run `teleop.py --input sense` and record a few episodes.

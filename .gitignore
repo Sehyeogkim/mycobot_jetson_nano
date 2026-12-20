@@ -8,3 +8,6 @@ piper_sim/harness/episodes/**/*.mp4
 piper_sim/harness/episodes/**/*.jpg
 piper_sim/harness/episodes/*
 !piper_sim/harness/episodes/final/
+piper_sim/datasets/
+piper_sim/teleop/controller/sense_pair
+piper_sim/teleop/controller/sense-gc

@@ -233,6 +233,39 @@ class WaypointArm:
     def done(self):
         return not self.plan
 
+    # ---- teleop: Cartesian velocity servo on the same target + IK (cur += v * dt)
+    WORKSPACE = dict(z=(0.025, 0.45), reach=0.55)   # tcp z range (m), max horizontal distance from the arm base; IK guard does the rest
+
+    def servo(self, v_xyz, grip, base_xy, dt=None, actual=None, max_lead=0.03):
+        """One control tick of velocity teleop: move the Cartesian target by v*dt (m/s), clamp it to the workspace,
+        solve IK, set the gripper (m). If IK can't reach the new target within 1 cm (e.g. the wrist can't point
+        down there), the target stays where it was, so it never runs away from the arm. If `actual` (the real tcp
+        position) is given and the hand is blocked (target more than max_lead ahead of it), the target only moves
+        in ways that don't increase the lead."""
+        dt = dt or 1.0 / CONTROL_HZ
+        W = self.WORKSPACE
+        tgt = self.cur + np.asarray(v_xyz, float) * dt
+        # Clamp to the workspace, but never push a target that starts outside it (e.g. HOME is 0.68 m up):
+        # it may still move back toward the workspace.
+        tgt[2] = np.clip(tgt[2], min(W["z"][0], self.cur[2]), max(W["z"][1], self.cur[2]))
+        base_xy = np.asarray(base_xy, float)
+        off = tgt[:2] - base_xy
+        r, r0 = np.linalg.norm(off), np.linalg.norm(self.cur[:2] - base_xy)
+        lim = max(W["reach"], r0)
+        if r > lim:
+            tgt[:2] = base_xy + off / r * lim
+        if actual is not None:
+            lead, lead0 = np.linalg.norm(tgt - actual), np.linalg.norm(self.cur - actual)
+            if lead > max_lead and lead > lead0:
+                tgt = self.cur.copy()
+        q, err = self.ik.solve(self.q, tgt)
+        if err > 0.01:                         # unreachable (e.g. wrist can't point down there): don't move further
+            q, err = self.ik.solve(self.q, self.cur)
+            tgt = self.cur
+        self.q, self.err, self.cur, self.grip = q, err, tgt, grip
+        self.phase = "teleop"
+        return list(self.q) + [self.grip]
+
     def step(self, obs):
         dt = 1.0 / CONTROL_HZ
         while self.plan:

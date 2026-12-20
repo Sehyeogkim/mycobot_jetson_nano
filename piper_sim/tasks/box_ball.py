@@ -298,6 +298,7 @@ class BoxBallPolicy(Policy):
     PUSH_S = 0.75           # push point along the lid, as a fraction of its length from the hinge
     PUSH_OFF = 0.012        # tcp offset from the lid's outer face while pushing (finger half-depth, roughly)
     PUSH_SPEED = 0.10       # m/s along the push arc
+    SAFE_Z = 0.36           # tcp height that clears the car tops (0.31 m) with the fingers
     PUSH_X = 0.05           # push / press this far along the hinge toward arm B (box +x): keeps B within reach
 
     def __init__(self, task):
@@ -358,7 +359,15 @@ class BoxBallPolicy(Policy):
         side = self.PUSH_X * ax
         pt = lambda th, off: hinge + side + s * u(th) + (BOX["lid_t"] + off) * n(th)   # noqa: E731
         start = pt(th0, self.PUSH_OFF + 0.03)                          # 3 cm off the face, then touch
-        steps = [
+        steps = []
+        cur = self.arms["b"].cur if getattr(self, "arms", None) else None
+        if cur is not None and cur[2] < self.SAFE_Z:
+            # From a low start pose (e.g. teleop's READY, hand below the car tops) a straight line to the lid cuts
+            # through the front corner of B's car. So: lift to SAFE_Z, travel level to above the lid, then descend
+            # between the cars. From HOME (0.68 m) nothing is added: the Task 1 plan is unchanged.
+            steps += [("move", [cur[0], cur[1], self.SAFE_Z], "B: lift clear of the car"),
+                      ("move", [start[0], start[1], self.SAFE_Z], "B: over to the lid")]
+        steps += [
             ("grip", GRIP_CLOSED, "B: close fingers (pusher)"),
             ("move", start + [0, 0, 0.10], "B: above lid"),
             ("move", start, "B: beside lid"),
