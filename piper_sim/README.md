@@ -296,25 +296,31 @@ After the drop, the ball rolls to a corner of the box: the ball has no rolling r
 - `TaskEnv.obs(with_images=True)` already gives the three camera images, the joint states (6 + gripper per arm) and
   the task state, and `act()` returns the 7-per-arm action. Recording a demo means saving those each tick.
 
-## Teleop and demo recording for Task 1 (NOR-206, 2026-12-20)
+## Teleop and demo recording (NOR-206 Task 1, NOR-207 Task 2, 2026-12-20)
 
-Drive the two PIPER arms in the box task with a PS VR2 Sense controller or the keyboard, watch the cameras in a
-browser, and record LeRobot episodes. The code is in `teleop/`. No shared sim file was changed.
+Drive the two PIPER arms with a PS VR2 Sense controller or the keyboard, watch the cameras in a browser, and record
+LeRobot episodes. Tasks: `box_ball` (Task 1, the default) and `bag_pack` (Task 2, see "Task 2 under teleop" below).
+The code is in `teleop/`; per-task settings are in `teleop/profiles.py`. No shared sim file was changed, and
+`tasks/bag_pack.py` / `tasks/flexbag.py` are used as they are.
 
 ### Start
 
 ```bash
 .venv/bin/python piper_sim/teleop/teleop.py                    # keyboard; open http://127.0.0.1:8811/ and click the page
 .venv/bin/python piper_sim/teleop/teleop.py --input sense      # PS VR2 Sense (keyboard still works as a fallback)
+.venv/bin/python piper_sim/teleop/teleop.py --task bag_pack    # Task 2 -> piper_sim/datasets/bag_pack
 ```
 
 - Useful options:
-  - `--root DIR`: dataset folder (default `piper_sim/datasets/box_ball`, which is gitignored).
+  - `--task box_ball | bag_pack`.
+  - `--root DIR`: dataset folder (default `piper_sim/datasets/<task>`, which is gitignored).
   - `--seed N`: first scene (default 5000). A reset moves to the next seed.
   - `--headless`: no browser viewer; images are rendered only while recording.
   - `--sensor-fx`: D435 noise on the images.
-- The viewer is bound to 127.0.0.1 only. It shows cam3 large, both wrist cameras, and status pills: input, active arm,
-  REC and frame count, ball in box / lid angle / SUCCESS, seed, episodes saved, and loop rate.
+- The viewer is bound to 127.0.0.1 only. It shows cam3 large, both wrist cameras, and status pills: input, task,
+  active arm and both grippers, REC and frame count, task progress or SUCCESS, seed, episodes saved, and loop rate.
+  - Task progress: box_ball shows ball in box / lid angle; bag_pack shows item in bag / flap on front / glue welds.
+  - The log under the pictures shows events, including bag_pack's film grasps, releases and the glue.
 - Ctrl+C or a kill signal discards an open recording, so no half-written episode is left behind.
 
 ### Controls
@@ -324,17 +330,23 @@ browser, and record LeRobot episodes. The code is in `teleop/`. No shared sim fi
 | stick | W A S D | move the hand in x/y, in cam3's picture frame (up = away from cam3) |
 | R2 trigger | Down arrow | move down (analog on the trigger) |
 | circle (hold) | Up arrow | move up |
-| grip (R1) held | Space held | close the gripper; release to open |
+| grip (R1) held | Space held | close the driven gripper(s); release to open |
 | cross, short press | Enter | start recording / save the episode |
 | cross, long press (1 s) | Backspace | discard the current recording |
-| stick click, short | Tab | switch arm A ↔ B |
+| stick click, short | Tab | next arm mode: A → B → A (box_ball), A → B → A+B → A (bag_pack) |
+| options (GUESS name) | R | turn the driven wrist 90° (bag_pack only) |
 | stick click, long (1 s) | N | reset the scene with the next seed (discards an open recording) |
 | — | Shift held | slow mode (×0.3) |
 
 - Limits: 0.12 m/s in x/y and 0.10 m/s in z. Deadzone 0.12 on the stick and 0.08 on the trigger, then an expo curve
   for fine control near the centre.
+- Grippers act on a change of the grip button only: switching arms never opens or closes a gripper. So an arm can keep
+  holding something while you drive the other one; to open it later, switch back, then press and release grip.
+- A+B mode (bag_pack) sends the same motion and grip to both arms: for the two-handed flap fold with one controller.
 - With both controllers connected, left drives arm A and right drives arm B at the same time. Arm switching is then
   off.
+- The options button's element name in `sense_pair.m` is a GUESS too ("Button Options", "Button Menu" or "Button
+  Home"). If none exists, use the R key for the wrist.
   - The left controller's button names in `sense_pair.m` are a GUESS. Check them with `./sense_pair --list`.
 - How a command reaches the arm: `WaypointArm.servo()` in `tasks/base.py` does `cur += v·dt`, clamps to the workspace,
   and solves the same IK the scripted policy uses (gripper pointing down).
@@ -371,22 +383,25 @@ clang -fobjc-arc -framework Foundation -framework GameController sense_pair.m -o
 | `observation.images.a_wrist`, `b_wrist` | 240×320×3 | wrist cameras |
 | `observation.state` | 14 | per arm: 6 joints (rad) and the gripper opening (m), A then B |
 | `observation.tcp` | 6 | tcp xyz of A, then B (m) |
-| `observation.environment_state` | 8 | ball xyz, box xyz, box yaw, lid angle (privileged; leave it out for training) |
+| `observation.environment_state` | 8 / 11 | privileged task state; leave it out for training. box_ball (8): ball xyz, box xyz, box yaw, lid angle. bag_pack (11): item xyz, item yaw, lip centre xyz, flap-tip centre xyz, mouth opening (m) |
 | `action` | 14 | joint targets and gripper command sent to the sim, same layout as the state |
 | `action.tcp_target` | 6 | the Cartesian target behind the action |
 | `next.reward`, `next.done`, `next.success` | 1 | reward and success are 1 when the task check passes |
 
-- Each line of `episodes.jsonl` also carries `source` (teleop / scripted), `seed`, `input`, `success` and `lid_deg`.
+- Each line of `episodes.jsonl` also carries `source` (teleop / scripted), `seed`, `input` and `success`, plus per task:
+  `lid_deg` (box_ball); `item_inside`, `flap_closed`, `flap_tip_on_front`, `glue_welds`, `film_grasps` (bag_pack).
   Every saved episode is kept, including failed ones, so filter on `success` when needed.
+- One dataset per task (`datasets/box_ball`, `datasets/bag_pack`): their task text and environment state differ.
 - Each frame's observation is recorded before its action is applied.
 
 ### Scripted demos in the same format
 
 ```bash
 .venv/bin/python piper_sim/teleop/export_scripted.py --episodes 20 --first-seed 100     # appends to datasets/box_ball
+.venv/bin/python piper_sim/teleop/export_scripted.py --task bag_pack --episodes 5 --first-seed 100   # datasets/bag_pack
 ```
 
-- This runs `BoxBallPolicy` from the READY pose through the same session, cameras and writer, with `source` "scripted".
+- This runs the task's scripted policy (`BoxBallPolicy`, `BagPackPolicy`) from the READY pose through the same session, cameras and writer, with `source` "scripted".
   The dataset can be appended to again later with teleop episodes.
 - From READY, B now first lifts to 0.36 m, travels level to above the lid, and only then goes down. A straight line
   from READY cut through the front corner of its car and failed 3 of 20 seeds.
@@ -417,13 +432,74 @@ clang -fobjc-arc -framework Foundation -framework GameController sense_pair.m -o
   - That lerobot needs PyAV < 14 for `video_backend="pyav"` (13.1 works): torchvision 0.22 passes an argument PyAV 14+
     removed.
 
+### Task 2 under teleop (`--task bag_pack`, NOR-207)
+
+What a person does, one-handed (A+B only for the fold):
+
+1. **A:** go down to the middle of the front lip at the mouth, close (the film grasp catches it), lift about 12 cm.
+   The mouth opens.
+2. **B** (Tab): pick up the item; the default wrist closes across its 50 mm side. Carry it high to a lane beside A's
+   hand, come down outside the mouth, push it in under the lip, let go, back out.
+   - Go around A's wrist on your way to the lane, not straight past it (see "Fake operator" below).
+3. **A** (Tab twice): A's gripper is still closed. Press and release grip to let go of the lip, then move up.
+4. **A:** pinch the flap near its left corner.
+5. **B:** press R / options to turn B's wrist 90°, so its fingers close along y. Otherwise B's wrist hits its own car at
+   the flap corner. Pinch the flap near its right corner.
+6. **A+B** (Tab): fold the flap over the mouth line together (up, over away from the cars, and down onto the front panel) and press it flat.
+   Hold it there until the log says "flap pressed flat: glue welds N", then press and release grip to let go.
+
+**Assists under human control (both checked through the full teleop path with the fake operator):**
+
+- **Film grasp (`BagEnv`'s `AttachPool`):** it runs inside `BagEnv.apply`, so it works the same for teleop, the
+  scripted policy and a learned policy. Closing the gripper with film between the pads attaches up to 2 film vertices;
+  opening releases them.
+  - The viewer logs each catch and release ("A: film grasp (1 vertices)").
+  - The window is small: the pads must be within a few mm of the film. In the fake stream, a 4 mm stop distance missed
+    by 0.5 mm; the operator now goes down to 1.5 mm.
+  - It makes one attempt per close: if it catches nothing, open and close again.
+  - Each episode records `film_grasps` per arm (the fake episodes: A 2 (lip, flap), B 1 (flap)).
+- **Flap glue (`BagEnv.press_glue`):** the scripted policy fires it from its own plan flags ("both arms pressed"). A
+  person or a learned policy has no flags, so teleop fires it from the state instead (`profiles.GluePress`):
+  - Once per episode, when at least 5 of the 7 flap-tip vertices are folded past the mouth line and within 3 cm of the
+    front panel for 0.5 s.
+  - `press_glue` then welds every folded tip vertex within 4 cm, as in the scripted run.
+  - The same trigger is used for scripted export, so both sources share one rule.
+  - The 3 cm was measured: during the scripted press, 71–86% of the tip lies within 3 cm for about 1 s before release,
+    but rarely within 2 cm.
+  - A first version (2 cm, or `flap_closed`'s ≥ 0.6) fired too early or never, welding only 0–1 vertex.
+- **Neither assist is hidden:** both are listed in Task 2's Assists section above.
+
+**Speed:** with the bag, about 19 Hz while recording (close to the 20 Hz target), 0.75–1× real time. MuJoCo
+sometimes prints "Flex stiffness is too ill-conditioned ..." while the film is folded; the episode continues.
+
+**Results:**
+
+| what | seeds | success | notes |
+|---|---|---|---|
+| fake teleop stream (`fake_streams/bag_pack.jsonl`), replayed through `teleop.py --task bag_pack` | 6001, 6002 | **2/2** | glue welds 6 / 6, flap 1.0 on front, 898 / 1128 frames |
+| scripted export, READY start, teleop glue trigger (`datasets/bag_pack`) | 100–104 | **4/5** | 101: item in, 6 welds, flap only 0.2 on front (kept with `success=false`) |
+| sim-render's own eval (HOME start, plan-flag glue), for comparison | 100–119 | 18/20 | Task 2 section |
+
+- Both datasets pass `verify_dataset.py` and load with `LeRobotDataset` (lerobot 0.3.3).
+
+**Fake operator for the bag (`make_fake_stream.py --task bag_pack --seed 6000`):**
+
+- It follows `BagPackPolicy`'s plans with the right controller only: Tab to switch arm, R for B's wrist, A+B for the
+  fold.
+- Two differences from the script, both things a person would do. The script gets away without them because its
+  target drags the arm through contact; under teleop, the lead guard stops the hand.
+  - **B goes 4 cm wider** to the insert lane. The straight path runs B's wrist into A's while A holds the lip.
+    Leaning A out of the way instead slid the bag and pushed the flap corner into A's car.
+  - **The flap is pinched 2 cm closer to the centre.** At the script's point, 7.3 cm out, A's wrist hits A's car.
+
 ### Not tested yet (needs Jeff)
 
 - A real Sense controller: none is paired with the mac mini.
 - To test it:
   1. Pair the right Sense, and the left one if available, with this Mac over Bluetooth.
   2. Build `sense_pair`, run `./sense_pair --list`, and allow input monitoring if macOS asks.
-  3. Run `teleop.py --input sense` and record a few episodes.
+  3. Run `teleop.py --input sense` (or `--task bag_pack --input sense`) and record a few episodes.
+  4. For bag_pack: check which button `--list` names for the options button (wrist turn), or use R on the keyboard.
 
 ## Task 2: item into a clear plastic mailer bag, close the flap (NOR-204, 2026-12-20)
 

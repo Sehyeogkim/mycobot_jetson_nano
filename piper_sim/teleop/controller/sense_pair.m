@@ -1,10 +1,12 @@
 // Both PS VR2 Sense controllers -> one JSON line per tick (60 Hz) on stdout:
-//   {"R":{"x":..,"y":..,"r2":..,"cross":..,"circle":..,"r1":..,"r3":..} | null, "L":{same keys} | null}
+//   {"R":{"x":..,"y":..,"r2":..,"cross":..,"circle":..,"r1":..,"r3":..,"opt":..} | null, "L":{same keys} | null}
 // Same fields and conventions as sense-gc.m (copied unchanged from the Air, Butterfingers-Interview/controller),
 // which only reads the right controller: x right +, y up + (sign flipped from GameController), r2 = trigger 0..1,
 // r1 = grip, r3 = stick click, cross/circle = the two face buttons.
 // For the LEFT controller the element names are a GUESS ("Button X"/"Button Y" or "Button A"/"Button B"); keys keep
 // the right-hand names so the Python side is the same for both hands. Run with --list to print the real names.
+// "opt" = the small options / menu button (wrist toggle in teleop). Its element name is a GUESS too ("Button Options",
+// "Button Menu", "Button Home"); if none exists, opt stays false and the rest still works.
 //
 //   clang -fobjc-arc -framework Foundation -framework GameController sense_pair.m -o sense_pair
 //   ./sense_pair --list     # print connected controllers and their button/axis names, then exit
@@ -24,11 +26,12 @@ static NSString* hand(GCController *c) {
   GCControllerAxisInput *x = a[@"Thumbstick X Axis"], *y = a[@"Thumbstick Y Axis"];
   GCControllerButtonInput *trig = btn(b, @[@"Trigger"]), *grip = btn(b, @[@"Grip"]),
     *face1 = btn(b, @[@"Button A", @"Button X"]), *face2 = btn(b, @[@"Button B", @"Button Y"]),
-    *stick = btn(b, @[@"Thumbstick Button"]);
+    *stick = btn(b, @[@"Thumbstick Button"]),
+    *opt = btn(b, @[@"Button Options", @"Button Menu", @"Button Home"]);
   if (!x || !y || !trig || !grip || !face1 || !face2 || !stick) return @"null";
-  return [NSString stringWithFormat:@"{\"x\":%.5f,\"y\":%.5f,\"r2\":%.5f,\"cross\":%s,\"circle\":%s,\"r1\":%s,\"r3\":%s}",
+  return [NSString stringWithFormat:@"{\"x\":%.5f,\"y\":%.5f,\"r2\":%.5f,\"cross\":%s,\"circle\":%s,\"r1\":%s,\"r3\":%s,\"opt\":%s}",
           x.value, -y.value, trig.value, face1.pressed ? "true" : "false", face2.pressed ? "true" : "false",
-          grip.pressed ? "true" : "false", stick.pressed ? "true" : "false"];
+          grip.pressed ? "true" : "false", stick.pressed ? "true" : "false", (opt && opt.pressed) ? "true" : "false"];
 }
 
 int main(int argc, const char **argv) { @autoreleasepool {

@@ -1,4 +1,5 @@
-"""One recording session for Task 1 (box_ball): the same schema, cameras and tick for teleop and scripted demos.
+"""One recording session for a task (profiles.py: box_ball = Task 1, bag_pack = Task 2): the same schema, cameras
+and tick for teleop and scripted demos.
 
 A control tick (20 Hz, CONTROL_HZ) is: observe (images + state at t) -> action at t -> record the pair -> apply the
 action and step physics 1/20 s. So row t holds the observation the action was chosen from, as LeRobot expects.
@@ -6,8 +7,9 @@ action and step physics 1/20 s. So row t holds the observation the action was ch
 Dataset features (all float32; joint angles rad, gripper opening m, positions m in the world frame):
     observation.state              14  per arm a/b: joint1..joint6, gripper opening (finger joint7)
     observation.tcp                 6  actual grasp-point (tcp site) xyz of arm a, then arm b
-    observation.environment_state   8  ball xyz, box xyz, box yaw, lid hinge angle (privileged; for analysis /
-                                       state-based policies; a vision policy should not use it)
+    observation.environment_state   n  privileged task state, per task (profiles.py env_state_names), e.g.
+                                       box_ball: ball xyz, box xyz, box yaw, lid hinge angle (8); for analysis /
+                                       state-based policies; a vision policy should not use it
     action                         14  per arm: joint1..6 targets, gripper command (0 closed .. 0.035 open)
     action.tcp_target               6  the Cartesian tcp target the joint targets were solved for (a, then b)
     observation.images.cam3        180x320 RGB (rendered 360x640, area-downsampled 2x, like a scaled D435 stream)
@@ -24,41 +26,65 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "tasks"))
-from base import TaskEnv, WaypointArm  # noqa: E402
-from box_ball import BoxBallTask  # noqa: E402
+sys.path.insert(0, str(HERE))
+from base import WaypointArm  # noqa: E402
 from lerobot_writer import LeRobotWriter, vector_feature  # noqa: E402
-from policy import CONTROL_HZ, GRIP_CLOSED, GRIP_OPEN, ArmIK  # noqa: E402
+from policy import CONTROL_HZ, GRIP_CLOSED, GRIP_OPEN  # noqa: E402
+import profiles  # noqa: E402
 
 ARMS = ("a", "b")
-TASK_TEXT = "put the tennis ball into the box and close the box"
 CAMS = {"cam3": (180, 320), "a_wrist": (240, 320), "b_wrist": (240, 320)}     # dataset image sizes (h, w)
 DISPLAY = {"cam3": (360, 640), "a_wrist": (240, 320), "b_wrist": (240, 320)}  # what the operator sees
 MJ_CAM = {"cam3": "cam3", "a_wrist": "a/wrist", "b_wrist": "b/wrist"}
 JOINTS = [f"{a}/{j}" for a in ARMS for j in [f"joint{i}" for i in range(1, 7)] + ["gripper"]]
-VECTORS = {
-    "observation.state": vector_feature(JOINTS),
-    "observation.tcp": vector_feature([f"{a}/tcp_{c}" for a in ARMS for c in "xyz"]),
-    "observation.environment_state": vector_feature(["ball_x", "ball_y", "ball_z", "box_x", "box_y", "box_z",
-                                                     "box_yaw", "lid_angle"]),
-    "action": vector_feature(JOINTS),
-    "action.tcp_target": vector_feature([f"{a}/tcp_target_{c}" for a in ARMS for c in "xyz"]),
-}
-DEFAULT_ROOT = HERE.parent / "datasets" / "box_ball"
-READY_TCP = (-0.05, 0.30)   # every episode starts with both hands here (world y, z; x = the arm's base x), pointing down
+DEFAULT_TASK = "box_ball"
 
 
-def open_writer(root=DEFAULT_ROOT):
-    return LeRobotWriter(root, CONTROL_HZ, VECTORS, CAMS)
+def vectors(profile):
+    return {
+        "observation.state": vector_feature(JOINTS),
+        "observation.tcp": vector_feature([f"{a}/tcp_{c}" for a in ARMS for c in "xyz"]),
+        "observation.environment_state": vector_feature(list(profile.env_state_names)),
+        "action": vector_feature(JOINTS),
+        "action.tcp_target": vector_feature([f"{a}/tcp_target_{c}" for a in ARMS for c in "xyz"]),
+    }
+
+
+def open_writer(profile, root=None):
+    return LeRobotWriter(root or profile.root, CONTROL_HZ, vectors(profile), CAMS)
+
+
+class TeleopArm(WaypointArm):
+    """WaypointArm + a wrist yaw that turns smoothly (YAW_RATE) toward yaw_goal, for tasks with a wrist toggle
+    (the IK keeps the fingers closing along (cos yaw, sin yaw)). yaw None: the IK leaves the yaw free."""
+    YAW_RATE = np.pi / 2          # rad/s: a 90 deg turn takes 1 s
+
+    def __init__(self, arm, ik, q, cur, yaw=None):
+        super().__init__(arm, ik, q, cur)
+        self.yaw = self.yaw_goal = yaw
+
+    def servo(self, v_xyz, grip, base_xy, dt=None, actual=None, max_lead=0.03):
+        dt = dt or 1.0 / CONTROL_HZ
+        if self.yaw is not None and self.yaw != self.yaw_goal:
+            self.yaw += float(np.clip(self.yaw_goal - self.yaw, -self.YAW_RATE * dt, self.YAW_RATE * dt))
+            self.ik.u = np.array([np.cos(self.yaw), np.sin(self.yaw), 0.0])
+        return super().servo(v_xyz, grip, base_xy, dt=dt, actual=actual, max_lead=max_lead)
 
 
 class Session:
-    def __init__(self, seed=0, sensor_fx=False, writer=None):
-        self.task = BoxBallTask()
-        self.env = TaskEnv(self.task, seed=seed, sensor_fx=sensor_fx)
+    def __init__(self, task=DEFAULT_TASK, seed=0, sensor_fx=False, writer=None):
+        self.profile = profiles.get(task) if isinstance(task, str) else task
+        self.task = self.profile.make_task()
+        self.env = self.profile.make_env(self.task, seed, sensor_fx)
         self.m, self.d = self.env.m, self.env.d
         self.writer = writer
         self.base_xy = {a: self.d.body(f"{a}/base_link").xpos[:2].copy() for a in ARMS}
+        self.log = []
         self.reset(seed)
+
+    @property
+    def task_text(self):
+        return self.profile.task_text
 
     def reset(self, seed):
         """New scene for `seed`, both arms placed in the READY pose (gripper down, hand at READY_TCP), settled."""
@@ -68,21 +94,34 @@ class Session:
         self.env.reset(seed)
         self.env.running = False
         self.arms = {}
+        ready = self.profile.ready_tcp
         for a in ARMS:
-            ik = ArmIK(self.m, a)
-            target = [self.base_xy[a][0], READY_TCP[0], READY_TCP[1]]
+            yaw = self.profile.wrist[a][0] if self.profile.wrist else None
+            ik = self.profile.make_ik(self.m, a, yaw)
+            target = [self.base_xy[a][0], ready[0], ready[1]]
             q = np.array([self.d.qpos[i] for i in ik.qadr])
             for _ in range(10):                                   # from HOME the wrist has to turn over: iterate
                 q, err = ik.solve(q, target, iters=50)
             self.d.qpos[ik.qadr] = q
             self.d.qvel[ik.dadr] = 0
-            self.arms[a] = WaypointArm(a, ik, q, target)
+            self.arms[a] = TeleopArm(a, ik, q, target, yaw)
             self.env.apply({a: list(q) + [GRIP_OPEN]})
         mujoco.mj_forward(self.m, self.d)
         self.env.step(0.5)                                          # settle (running is False: physics only)
         self.d.time = 0.0
         for a in ARMS:                                              # start from where the hand really is
             self.arms[a].cur = self.d.site(f"{a}/tcp").xpos.copy()
+        self.profile.on_reset(self)
+
+    def toggle_wrist(self, arms):
+        """Turn the wrist of `arms` 90 deg (between the profile's two finger directions). False if the task has none."""
+        if not self.profile.wrist:
+            return False
+        for a in arms:
+            y0, y1 = self.profile.wrist[a]
+            arm = self.arms[a]
+            arm.yaw_goal = y1 if abs(arm.yaw_goal - y0) < 1e-6 else y0
+        return True
 
     # ---- observation
     def images(self, display=False):
@@ -112,10 +151,7 @@ class Session:
         for a in ARMS:
             q += [float(d.joint(f"{a}/joint{j}").qpos[0]) for j in range(1, 8)]
         tcp = np.concatenate([d.site(f"{a}/tcp").xpos for a in ARMS])
-        box = d.body("box")
-        yaw = float(np.arctan2(box.xmat[3], box.xmat[0]))
-        env_state = np.concatenate([d.body("ball").xpos, box.xpos, [yaw, d.joint("lid_hinge").qpos[0]]])
-        return np.array(q), tcp, env_state
+        return np.array(q), tcp, self.profile.env_state(self.m, d, self.task)
 
     def success(self):
         return self.task.success(self.m, self.d)
@@ -129,15 +165,20 @@ class Session:
             tgt = (np.concatenate([self.arms[a].cur for a in ARMS]) if tcp_target is None
                    else np.asarray(tcp_target, float))
             imgs = self.to_dataset(images) if images is not None else self.images()
-            self.env.apply(action)
-            self.env.step(1.0 / CONTROL_HZ)
+            self._step(action)
             ok, _ = self.success()
             self.writer.add_frame(imgs, {"observation.state": q, "observation.tcp": tcp,
                                          "observation.environment_state": env_state, "action": act,
                                          "action.tcp_target": tgt}, ok)
         else:
-            self.env.apply(action)
-            self.env.step(1.0 / CONTROL_HZ)
+            self._step(action)
+
+    def _step(self, action):
+        self.env.apply(action)
+        self.env.step(1.0 / CONTROL_HZ)
+        msg = self.profile.after_step(self)
+        if msg:
+            self.log.append(msg)
 
     def hold(self, arm):
         a = self.arms[arm]

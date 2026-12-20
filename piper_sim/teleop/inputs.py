@@ -2,7 +2,7 @@
 
 Raw state of one hand (same keys as sense-gc.m prints, 60 Hz):
     {"x": -1..1 stick right+, "y": -1..1 stick up+, "r2": 0..1 trigger, "cross": bool, "circle": bool,
-     "r1": bool grip, "r3": bool stick click}
+     "r1": bool grip, "r3": bool stick click, "opt": bool options button (sense_pair only; optional)}
 A frame is {"R": hand | None, "L": hand | None}. Sources:
     SenseSource      runs controller/sense_pair (both PS VR2 Sense controllers via macOS GameController)
     ReplaySource     a JSON-lines file of frames (or bare right-hand lines as sense-gc.m prints) for tests
@@ -12,9 +12,10 @@ Controls (right controller only -> it drives the "active" arm; with both control
     stick            move the hand in x/y, in cam3's picture frame (stick up = away from the camera)
     R2 trigger       move down, speed proportional to the pull
     circle (hold)    move up
-    grip (hold)      close the gripper (release = open)
+    grip             press: close the driven arm's gripper; release: open it (switching arms changes no gripper)
     cross            short press: start recording / stop and save;  hold >= LONG_S: discard the recording
-    stick click      short press: switch arm A <-> B (right-only mode);  hold >= LONG_S: reset the scene (new seed)
+    stick click      short press: next arm mode (A -> B [-> A+B] -> A, right-only);  hold >= LONG_S: reset (new seed)
+    options          turn the driven arm's wrist 90 deg (tasks with a wrist toggle, e.g. bag_pack)
 """
 import json
 import pathlib
@@ -36,7 +37,7 @@ LONG_S = 1.0           # long-press threshold, s
 # cam3 looks along world -y with +z up, so picture right = world -x and picture up (away) = world -y.
 STICK_TO_WORLD = np.array([[-1.0, 0.0], [0.0, -1.0]])   # [vx, vy] = M @ [stick x, stick y]
 
-EMPTY = {"x": 0.0, "y": 0.0, "r2": 0.0, "cross": False, "circle": False, "r1": False, "r3": False}
+EMPTY = {"x": 0.0, "y": 0.0, "r2": 0.0, "cross": False, "circle": False, "r1": False, "r3": False, "opt": False}
 
 
 def shape(v, dead, expo):
@@ -68,40 +69,69 @@ class Button:
 
 
 class Mapper:
-    """Frames -> commands. Call update(frame, now) once per control tick."""
+    """Frames -> commands. Call update(frame, now) once per control tick.
 
-    def __init__(self, slow=False):
-        self.active = "a"                    # arm the right controller drives in right-only mode
-        self.buttons = {(h, k): Button() for h in "RL" for k in ("cross", "r3")}
+    Arm modes (right controller only): the stick click cycles through `modes`, e.g. ("a", "b") or ("a", "b", "ab");
+    "ab" drives both arms with the same command (a two-handed motion such as folding a flap, with one controller).
+    With both controllers, L drives A and R drives B and there is nothing to switch.
+    Gripper: each arm keeps its own state. Pressing grip closes the arms being driven, releasing it opens them, but
+    only on a change of the button: switching arms never opens or closes a gripper by itself."""
+
+    def __init__(self, slow=False, modes=("a", "b")):
+        self.modes = tuple(modes)
+        self.active = self.modes[0]
+        self.buttons = {(h, k): Button() for h in "RL" for k in ("cross", "r3", "opt")}
         self.slow = slow
+        self.clear()
+
+    def clear(self):
+        """New scene: all grippers open (Session.reset opens them), button edges re-armed."""
+        self.grip = {"a": False, "b": False}
+        self.prev_r1 = {"R": False, "L": False}
+
+    def driven(self, frame=None):
+        """Arms the controller(s) currently drive."""
+        if frame is not None and frame.get("R") is not None and frame.get("L") is not None:
+            return ["a", "b"]
+        return list(self.active)
 
     def update(self, frame, now):
         """Returns (cmd, events): cmd = {arm: (v_xyz m/s, grip_closed bool)}, events = list of strings:
-        'record', 'discard', 'reset', 'switch'."""
+        'record', 'discard', 'reset', 'switch', 'wrist:<arms>' (turn the wrist of those arms)."""
         R, L = frame.get("R"), frame.get("L")
         events = list(frame.get("events", []))           # already-decoded one-shot events (keyboard)
         both = R is not None and L is not None
+        events = [f"wrist:{''.join(self.active)}" if e == "wrist" else e for e in events]
         cmd = {}
         for h, st in (("R", R), ("L", L)):
+            present = st is not None
             st = {**EMPTY, **(st or {})}
-            for k in ("cross", "r3"):
+            arms = [("b" if h == "R" else "a")] if both else list(self.active)
+            for k in ("cross", "r3", "opt"):
                 ev = self.buttons[(h, k)].update(bool(st[k]), now)
                 if ev:
                     events.append({("cross", "short"): "record", ("cross", "long"): "discard",
-                                   ("r3", "short"): "switch", ("r3", "long"): "reset"}[(k, ev)])
-            if (R if h == "R" else L) is None:
+                                   ("r3", "short"): "switch", ("r3", "long"): "reset",
+                                   ("opt", "short"): f"wrist:{''.join(arms)}",
+                                   ("opt", "long"): f"wrist:{''.join(arms)}"}[(k, ev)])
+            if not present:
                 continue
-            arm = ("b" if h == "R" else "a") if both else self.active
+            r1 = bool(st["r1"])
+            if r1 != self.prev_r1[h]:
+                for a in arms:
+                    self.grip[a] = r1
+                self.prev_r1[h] = r1
             scale = 0.3 if (self.slow or st.get("slow")) else 1.0
             sx, sy = shape(st["x"], DEADZONE, EXPO), shape(st["y"], DEADZONE, EXPO)
             vxy = STICK_TO_WORLD @ np.array([sx, sy]) * V_XY
             vz = (-shape(st["r2"], TRIGGER_DEAD, 1.0) + (1.0 if st["circle"] else 0.0)) * V_Z
-            cmd[arm] = (np.array([vxy[0], vxy[1], vz]) * scale, bool(st["r1"]))
+            for a in arms:
+                cmd[a] = (np.array([vxy[0], vxy[1], vz]) * scale, self.grip[a])
         if "switch" in events:
             if both:
                 events.remove("switch")      # each hand has its own arm; nothing to switch
             else:
-                self.active = "b" if self.active == "a" else "a"
+                self.active = self.modes[(self.modes.index(self.active) + 1) % len(self.modes)]
         return cmd, events
 
 
@@ -167,7 +197,8 @@ KEYS = {
     "KeyW": "stick up (away from cam3)", "KeyS": "stick down", "KeyA": "stick left", "KeyD": "stick right",
     "ArrowUp": "up (= circle)", "ArrowDown": "down (= R2)", "Space": "close gripper while held (= grip)",
     "Enter": "record start / stop+save (= cross short)", "Backspace": "discard recording (= cross long)",
-    "Tab": "switch arm (= stick click short)", "KeyN": "reset scene, new seed (= stick click long)",
+    "Tab": "next arm mode (= stick click short)", "KeyN": "reset scene, new seed (= stick click long)",
+    "KeyR": "turn the wrist 90 deg (= options)",
     "ShiftLeft": "slow / precise (x0.3)",
 }
 
@@ -176,7 +207,7 @@ class KeyboardSource:
     """Held keys (set by the web page) -> a right-hand frame. One-shot keys (Enter, Backspace, Tab, KeyN) become
     events in the frame ("events": [...]) that the Mapper passes on as they are, so no long-press timing is needed."""
     name = "keyboard"
-    ONE_SHOT = {"Enter": "record", "Backspace": "discard", "Tab": "switch", "KeyN": "reset"}
+    ONE_SHOT = {"Enter": "record", "Backspace": "discard", "Tab": "switch", "KeyN": "reset", "KeyR": "wrist"}
 
     def __init__(self):
         self.down = set()

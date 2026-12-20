@@ -1,13 +1,15 @@
-"""Teleoperate the two PIPER arms on Task 1 (ball into box, close the box) and record LeRobot demos.
+"""Teleoperate the two PIPER arms on a task and record LeRobot demos. Tasks (profiles.py): box_ball (Task 1, ball
+into box, close the box; default) and bag_pack (Task 2, item into a plastic mailer bag, fold the flap shut).
 
     .venv/bin/python piper_sim/teleop/teleop.py                       # keyboard, viewer at http://127.0.0.1:8811
     .venv/bin/python piper_sim/teleop/teleop.py --input sense         # PS VR2 Sense controller(s) + keyboard
+    .venv/bin/python piper_sim/teleop/teleop.py --task bag_pack       # Task 2 -> piper_sim/datasets/bag_pack
     .venv/bin/python piper_sim/teleop/teleop.py --input replay:stream.jsonl --headless --lockstep   # tests
 
 Real time at 20 Hz (CONTROL_HZ): each tick reads the input, renders cam3 + both wrist cameras, moves the arm's
 Cartesian target by velocity x dt (WaypointArm.servo, same IK as the scripted policy), records the tick if
 recording, steps physics, and pushes the frames to the browser. Controls: see inputs.py or the page.
-Episodes go to piper_sim/datasets/box_ball (LeRobot v2.1); after save or discard the scene resets to a new seed.
+Episodes go to piper_sim/datasets/<task> (LeRobot v2.1); after save or discard the scene resets to a new seed.
 """
 import argparse
 import io
@@ -25,7 +27,8 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from inputs import KEYS, KeyboardSource, Mapper, ReplaySource, SenseSource  # noqa: E402
-from session import CONTROL_HZ, DEFAULT_ROOT, TASK_TEXT, Session, open_writer  # noqa: E402
+import profiles  # noqa: E402
+from session import CONTROL_HZ, DEFAULT_TASK, Session, open_writer  # noqa: E402
 
 PORT = 8811            # the basket viewer (web_viewer.py) uses 8810
 
@@ -52,9 +55,11 @@ class Combined:
 class Teleop:
     def __init__(self, args):
         self.args = args
-        self.writer = open_writer(args.root)
+        self.profile = profiles.get(args.task)
+        args.root = args.root or self.profile.root
+        self.writer = open_writer(self.profile, args.root)
         self.seed = args.seed
-        self.sess = Session(seed=self.seed, sensor_fx=args.sensor_fx, writer=self.writer)
+        self.sess = Session(self.profile, seed=self.seed, sensor_fx=args.sensor_fx, writer=self.writer)
         self.keyboard = KeyboardSource()
         primary = None
         if args.input == "sense":
@@ -63,7 +68,7 @@ class Teleop:
             primary = ReplaySource(args.input[7:], lockstep=args.lockstep, hz=args.replay_hz)
         self.replay = primary if isinstance(primary, ReplaySource) else None
         self.src = Combined(primary, self.keyboard)
-        self.mapper = Mapper()
+        self.mapper = Mapper(modes=self.profile.modes)
         self.ticks = 0
         self.saved = []
         self.success_since = None
@@ -81,13 +86,14 @@ class Teleop:
     def new_scene(self):
         self.seed += 1
         self.sess.reset(self.seed)
+        self.mapper.clear()
         self.success_since = None
 
     def handle(self, ev):
         w = self.writer
         if ev == "record":
             if not w.recording:
-                w.start_episode(TASK_TEXT, extra={"source": "teleop", "seed": self.seed, "input": self.src.name})
+                w.start_episode(self.sess.task_text, extra={"source": "teleop", "seed": self.seed, "input": self.src.name})
                 self.say(f"REC start (seed {self.seed})")
             else:
                 self.finish(save=True)
@@ -100,11 +106,16 @@ class Teleop:
                 self.say("recording discarded (reset)")
             self.new_scene()
             self.say(f"reset -> seed {self.seed}")
+        elif ev.startswith("wrist:"):
+            arms = list(ev[6:])
+            if self.sess.toggle_wrist(arms):
+                self.say("wrist turn: " + ", ".join(f"{a.upper()} -> {self.sess.arms[a].yaw_goal * 57.2958:.0f} deg"
+                                                    for a in arms))
 
     def finish(self, save):
         ok, info = self.sess.success()
         if save:
-            self.writer.ep["extra"].update(success=bool(ok), lid_deg=info["lid_deg"])
+            self.writer.ep["extra"].update(success=bool(ok), **self.profile.extras(info))
             n = len(self.writer.ep["rows"])
             idx = self.writer.save()
             self.saved.append(dict(episode=idx, frames=n, success=bool(ok)))
@@ -131,6 +142,9 @@ class Teleop:
             action = self.sess.teleop_action(cmd)
             self.sess.tick(action, imgs)
             self.ticks += 1
+            for msg in self.sess.log:
+                self.say(msg)
+            self.sess.log = []
             ok, info = self.sess.success()
             if ok and self.writer.recording and self.args.auto_save:
                 self.success_since = self.success_since or self.ticks
@@ -141,7 +155,10 @@ class Teleop:
                 self.success_since = None
             self.status = {
                 "input": self.src.name, "hands": [h for h in "LR" if frame.get(h) is not None],
-                "active_arm": self.mapper.active.upper() if len(cmd) < 2 else "L->A, R->B",
+                "active_arm": ("L->A, R->B" if frame.get("R") is not None and frame.get("L") is not None
+                               else "+".join(self.mapper.active).upper()),
+                "task": self.profile.name, "task_status": self.profile.status(info),
+                "grips": {a.upper(): "closed" if g else "open" for a, g in self.mapper.grip.items()},
                 "recording": self.writer.recording,
                 "rec_frames": len(self.writer.ep["rows"]) if self.writer.recording else 0,
                 "seed": self.seed, "sim_time": round(self.sess.d.time, 1), "success": ok, **info,
@@ -173,7 +190,7 @@ def jpeg(img, q=80):
     return buf.getvalue()
 
 
-PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>PIPER teleop - box task</title>
+PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>PIPER teleop - TASKNAME</title>
 <style>
 body{background:#16181b;color:#ddd;font:14px system-ui;margin:12px}
 #row{display:flex;gap:10px} img{border-radius:4px;background:#000;display:block}
@@ -197,13 +214,15 @@ table{border-collapse:collapse;margin-top:10px;font-size:13px} td{padding:2px 10
 <tr><td>stick</td><td>W A S D</td><td>move hand in x / y (cam3 picture frame)</td></tr>
 <tr><td>R2 trigger</td><td>Down arrow</td><td>move down (analog on the trigger)</td></tr>
 <tr><td>circle (hold)</td><td>Up arrow</td><td>move up</td></tr>
-<tr><td>grip (hold)</td><td>Space (hold)</td><td>close gripper; release = open</td></tr>
+<tr><td>grip (hold)</td><td>Space (hold)</td><td>close gripper; release = open (switching arms keeps each gripper as it is)</td></tr>
 <tr><td>cross (short)</td><td>Enter</td><td>start recording / stop + save (then new scene)</td></tr>
 <tr><td>cross (hold 1 s)</td><td>Backspace</td><td>discard recording (then new scene)</td></tr>
-<tr><td>stick click (short)</td><td>Tab</td><td>switch arm A / B (right controller only)</td></tr>
+<tr><td>stick click (short)</td><td>Tab</td><td>next arm: MODES (right controller only)</td></tr>
+<tr><td>options</td><td>R</td><td>turn the driven wrist 90&deg; (bag_pack only)</td></tr>
 <tr><td>stick click (hold 1 s)</td><td>N</td><td>reset scene, new seed (discards a recording)</td></tr>
 <tr><td></td><td>Shift (hold)</td><td>slow / precise (x0.3)</td></tr>
-<tr><td colspan=3>With both controllers: left drives arm A, right drives arm B.</td></tr></table>
+<tr><td colspan=3>With both controllers: left drives arm A, right drives arm B.</td></tr>
+<tr><td colspan=3>TASKHELP</td></tr></table>
 <script>
 const keys=new Set(), grab=new Set(KEYLIST);
 function send(){fetch('/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({keys:[...keys]})})}
@@ -215,13 +234,23 @@ setInterval(()=>{focus.style.display=document.hasFocus()?'none':'block'},300);
 setInterval(send,250);
 async function poll(){try{const s=await (await fetch('/status')).json();
  const p=(t,c)=>`<span class="pill ${c||''}">${t}</span>`;
- st.innerHTML=p('input: '+s.input+(s.hands.length?' ('+s.hands.join('+')+')':''))+p('arm: '+s.active_arm)+
+ st.innerHTML=p('input: '+s.input+(s.hands.length?' ('+s.hands.join('+')+')':''))+p('task: '+s.task)+p('arm: '+s.active_arm+' | grips A '+s.grips.A+', B '+s.grips.B)+
   (s.recording?p('REC '+s.rec_frames+' frames','rec'):p('not recording'))+
-  (s.success?p('SUCCESS','ok'):p('ball in box: '+(s.ball_in_box?'yes':'no')+' | lid '+s.lid_deg+'&deg;'))+
+  (s.success?p('SUCCESS','ok'):p(s.task_status))+
   p('seed '+s.seed)+p('saved this session: '+s.n_saved+' | dataset: '+s.total_episodes+' episodes')+p(s.rate_hz+' Hz');
  log.innerHTML=s.log.join('<br>');}catch(e){} setTimeout(poll,200)}
 poll();
 </script></body></html>"""
+
+
+TASK_HELP = {
+    "box_ball": "Task: A picks the ball and drops it in the box; B pushes the lid shut.",
+    "bag_pack": "Task: A pinches the front lip at the mouth and lifts it; B (wrist across x) carries the item in under "
+                "the lip and lets go; A lets go. Then turn B's wrist (R), pinch the two flap corners (A, then B), "
+                "switch to A+B and fold the flap over together, press it flat until the log says 'glue', let go. "
+                "Film is held by the grasp assist when you close on it; the flap sticks when pressed flat (both "
+                "disclosed in the README).",
+}
 
 
 def serve(tele, port):
@@ -241,7 +270,10 @@ def serve(tele, port):
             if not self._guard():
                 return
             if self.path == "/":
-                body = PAGE.replace("KEYLIST", json.dumps(sorted(KEYS) + ["ShiftRight"])).encode()
+                body = (PAGE.replace("KEYLIST", json.dumps(sorted(KEYS) + ["ShiftRight"]))
+                        .replace("TASKNAME", tele.profile.name)
+                        .replace("MODES", " &rarr; ".join("+".join(m).upper() for m in tele.profile.modes))
+                        .replace("TASKHELP", TASK_HELP.get(tele.profile.name, ""))).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
@@ -296,7 +328,8 @@ def serve(tele, port):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", default="keyboard", help="keyboard | sense | replay:<file.jsonl>")
-    ap.add_argument("--root", type=pathlib.Path, default=DEFAULT_ROOT, help="dataset folder (appended to)")
+    ap.add_argument("--task", default=DEFAULT_TASK, choices=sorted(profiles.PROFILES))
+    ap.add_argument("--root", type=pathlib.Path, help="dataset folder, appended to (default piper_sim/datasets/<task>)")
     ap.add_argument("--seed", type=int, default=5000, help="first scene seed (scripted demos use 100+)")
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--headless", action="store_true", help="no viewer")
