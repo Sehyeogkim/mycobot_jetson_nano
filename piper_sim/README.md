@@ -424,3 +424,185 @@ clang -fobjc-arc -framework Foundation -framework GameController sense_pair.m -o
   1. Pair the right Sense, and the left one if available, with this Mac over Bluetooth.
   2. Build `sense_pair`, run `./sense_pair --list`, and allow input monitoring if macOS asks.
   3. Run `teleop.py --input sense` and record a few episodes.
+
+## Task 2: item into a clear plastic mailer bag, close the flap (NOR-204, 2026-12-20)
+
+Two new files in `piper_sim/tasks/`, and no shared file was changed:
+- `flexbag.py`: the bag (a MuJoCo flex).
+- `bag_pack.py`: the station, the scripted two-arm policy, the success check, the CLI.
+
+They use `base.py` (Task 1) as is. The basket task, Task 1 and the teleop work behave exactly as before.
+
+```sh
+.venv/bin/python piper_sim/tasks/bag_pack.py run --seed 100 -v          # one episode, print the phases
+.venv/bin/python piper_sim/tasks/bag_pack.py run --seed 100 --video piper_sim/renders/bag_pack.mp4
+.venv/bin/python piper_sim/tasks/bag_pack.py eval --first-seed 100 --episodes 20 --out piper_sim/tasks/results/bag_pack_eval.json
+.venv/bin/python piper_sim/tasks/bag_pack.py stills --seed 100          # renders/bag_pack_stills.jpg (cam3, A wrist, B wrist)
+.venv/bin/python piper_sim/tasks/bag_pack.py scene                      # write tasks/bag_pack_scene.xml (inspection)
+.venv/bin/python piper_sim/tasks/bag_pack.py run --seed 100 --no-glue   # without the flap weld fallback (see below)
+```
+
+The video has the same layout as Task 1: cam3 on top, the two wrist cameras below, real time.
+
+### The bag (`flexbag.py`)
+
+- **What it models:** a clear OPP mailer bag with a fold-over adhesive flap.
+  - 22 × 30 cm, with a 4 cm flap.
+  - Size, flap length and mesh size are parameters (`BAG`).
+- **Structure:** two 2D flex shells, `back` and `front`.
+  - `back` = the back panel plus the flap.
+  - `front` = the front panel. It ends at the mouth.
+  - The left, right and bottom seams are vertex pairs joined by stiff `connect` equalities (the heat seal).
+  - It is two flexes, not one, because MuJoCo's IPC adhesion only acts between different flexes (or a flex and a
+    static geom).
+- **Physics:** settings follow MuJoCo 4.2's official `model/flex/bag_hoop.xml` (Apache-2.0):
+  - `integrator="discrete"`: flex elasticity is refused under `implicitfast`.
+  - IPC contact; the CG solver with tolerance 1e-6 (1.6× faster than Newton here).
+  - Effective film values from `bag_hoop`: Young's modulus 2.17e4 Pa, thickness 0.67 mm, damping 0.015.
+    These are much softer and thicker than real 50 µm OPP film. They keep the shell stable at the normal 2 ms step.
+- **Look:** a glossy clear film material (alpha 0.28, specular 1, reflectance 0.15), in the NOR-202 room and lights.
+- **Mesh:** a 34 mm grid (36.7 × 33.3 mm), 147 vertices in all.
+- **The board trick:** the bag lies on a collision **plane** at board height, not a box.
+  - IPC flex against a static box ran at 0.09× real time. Against a plane it runs at about 1.6×.
+  - The plane has contact bits 2: only the film and the item touch it, the arms pass through.
+  - The board you see is look-only boxes.
+- **Discrete integrator vs the arms:** the scripted basket task under `implicitfast` and under `discrete` (40 s, same
+  actions):
+  - Joint tracking error: 0.518° vs 0.528° mean.
+  - Trajectory difference: 0.015° mean, 0.95° max.
+  - Gripper: within 0.3 mm.
+  - Both put 4/4 in the basket.
+  - So the arm PD control is the same, and the end-effector velocity path for later teleop is unaffected.
+    (`BagArm.jog(v, dt)` is that hook.)
+
+### Station and scripted policy (`bag_pack.py`, privileged: reads true vertex and item positions)
+
+- **Station:**
+  - The bag lies on a **10 cm riser board** between the cars, mouth toward the arms at (0, −0.07) m.
+  - The item is a small kraft box (50 × 80 × 20 mm, 40 g) on the board at (0.19, −0.10), in B's area.
+  - Per seed: the bag moves ±6 mm and the item ±12 mm and ±8.6°.
+  - Why a riser: with the gripper pointing down at floor level, each arm's elbow hits its own car before the arms
+    share any space. At 10 cm they share a strip around x = 0.
+- **Arm A** pinches the front panel's lip at the mouth centre and lifts it 12 cm. The mouth opens about 10 cm.
+  - Lifting it slides the whole bag about 4 cm toward the arms, which is why the mouth sits 7 cm in from the board edge.
+- **Arm B:**
+  - It grips the item across its 50 mm side and carries it high to a lane 5 cm beside A's hand.
+  - It comes down **outside** the mouth, over the flap without touching it.
+  - It slides the item in under the lifted lip, 1 cm above the bottom panel, then lets go and backs out.
+  - The path is planned when the mouth is open, from where the lip actually is then, because the bag has moved.
+- **Both arms:**
+  - A lets go of the lip.
+  - Each arm pinches the flap tip 7.3 cm from the centre.
+  - Together they fold it over the mouth line on an arc whose radius is the flap's actual length.
+  - They press it 3 cm past flat, which pulls it taut, then release and go home.
+  - For the flap, B turns its wrist so the fingers close along y. Otherwise its wrist hits its own car.
+- About 29 s of sim time per episode.
+
+### Assists (disclosed: real film does not need them; this mesh does)
+
+1. **Film grasp (`AttachPool`).**
+   - When a gripper closes with film between the pads, the 2 nearest top-layer vertices are attached to the finger
+     with `connect` equalities. Opening the gripper releases them.
+   - The finger pads do not collide with film.
+   - Why: at a 34 mm mesh, a friction pinch of flat film slides off, because the film cannot buckle into a fold
+     narrower than the mesh. With pad–film contact on, vertices trapped inside the pad boxes flung the bag when the
+     arm left.
+   - The item is held by **friction only**: rubber pad on cardboard, μ 1.0, via contact pairs.
+2. **Flap glue fallback (`GLUE_FALLBACK`, `BagEnv.press_glue`).**
+   - The plan was IPC adhesion on the front panel's outer face (as in `tape_lift`/`tape_peel`, 1500 N/m², gap 2.5 mm).
+     It does not hold the folded flap. The film springs back, and two pinch points leave the middle of the 22 cm
+     tape strip bowed up 2–3 cm.
+   - So when both arms press, every flap-tip vertex that is folded past the mouth line and within 4 cm of the front
+     panel is pulled onto the nearest front vertex by a soft weld (solref 0.05 s) and held there.
+     This is what a hand running along the tape does.
+   - Each result reports `glue_welds`: 6 of 7 in the runs below.
+   - `--no-glue` turns it off: on seed 100 the item still goes in, but the flap ends only 0.4 on the front panel, so it is not closed.
+3. **Film mass 30 g, not 6.3 g.** At this mesh a 6.3 g film (0.03 g per vertex) cannot hold a 40 g item: the item
+   sinks through, with or without IPC. A minimal 7 × 7 sheet shows the same. At 30 g it rests on the film.
+   (`bag_hoop` uses 60 g.)
+
+### Success check (`BagPackTask.success`, ground truth)
+
+- **Item inside:**
+  - Of the film vertices over the item's footprint, at least 60% of the front panel's are above the item's centre,
+    and at least 60% of the back panel's are below it.
+  - The item is between the left and right seams **where they are now**. Lifting the lip pulls the seams inward;
+    in one early version the right seam ended 75 mm in, with the item outside it.
+  - The item is past the mouth.
+- **Flap closed:** at least 70% of the interior flap-tip vertices are folded past the mouth line and lie within 15 mm
+  of the front panel. Checked 1 s after both arms let go.
+- Success needs both.
+- The first version of the check (nearest 3 vertices) passed a run in which the item had slid **over** the top
+  panel. The check above catches that, and the policy was fixed afterwards.
+- Each result also reports `front_above`, `back_above`, `seams_mm`, `item_bag_frame_mm`, `flap_tip_on_front` and
+  `glue_welds`.
+
+### Results (`tasks/results/bag_pack_eval.json`)
+
+| seeds | success | item inside | flap closed | glue welds | sim time per episode | wall time (Mac mini, one process) |
+|---|---|---|---|---|---|---|
+| 100–119 | **18/20** | 20/20 | 18/20 | 6–7 of 7 | 29–31 s | ~29 s (≈1.0× real time, model compile included) |
+| 100, `--no-glue` | 0/1 | 1/1 | 0/1 | 0 | 29 s | |
+
+- **The 2 failures (seeds 104, 117):** only 3 of the 5 interior flap-tip vertices ended on the front panel (0.6 < 0.7).
+  The item was inside in both.
+- **IK:** A's worst IK error on arriving at a waypoint is ≤ 1 mm. B's is up to 26 mm in some episodes, on a high
+  waypoint near the edge of its reach; the run continues and the item still goes in.
+
+- **Speed:**
+  - Bag alone at rest: 1.0–1.4× real time.
+  - Full episode with both arms: about 1.0× real time (29 s of wall time per 29 s episode).
+  - 100 scripted demos ≈ 50 min on one core. Runs are independent, so 2–4 processes in parallel divide that.
+- **What works:** the mouth opens to about 10 cm, and the item goes in between the panels on every seed. The film
+  visibly sags over the item, and the flap folds over and stays shut, with the weld fallback.
+- **What does not, honestly:**
+  - The flap stays shut only with the weld fallback.
+  - At the 34 mm mesh, the film crumples in large facets and does not wrinkle finely.
+  - A friction pinch on film does not work; the grasp assist stands in for it.
+  - The policy is open-loop with privileged state: 100% would say nothing about a learned policy.
+- A finer mesh would look better but costs speed. In the first single-panel test, 25 mm ran at 0.5–0.6× real time vs
+  2.0× at 35 mm.
+
+### Parameters and GUESS list (`BAG` in `flexbag.py`, `STATION` and the policy constants in `bag_pack.py`)
+
+| What | Value | Note |
+|---|---|---|
+| Bag type and size | OPP mailer, 22 × 30 cm, 4 cm fold-over flap | GUESS (Jeff's real bag unknown) |
+| Film elasticity | E 2.17e4 Pa, ν 0.4, thickness 0.67 mm, damping 0.015 | effective values from `bag_hoop`, not real OPP |
+| Film mass | 30 g | numeric: real ≈ 6.3 g, see assist 3 |
+| Mesh | 34 mm grid | speed vs look |
+| Friction | film 0.3, item 0.15 (glossy box, priority 1), pad–item 1.0 | GUESS |
+| Adhesion | 1500 N/m², gap 2.5 mm, front outer face | GUESS (`tape_lift` uses 6200) |
+| Item | 50 × 80 × 20 mm, 40 g | GUESS; the sim gripper squeezes only ~1 N, so heavier items slip |
+| Riser | 10 cm board, mouth at (0, −0.07) m | layout GUESS, see Station |
+| Lip lift / insert lane | 12 cm up / 5 cm beside A's hand | tuned |
+| Weld fallback | tips within 4 cm, solref 0.05 | assist 2 |
+
+### Reusable vs bag-specific ("env reuse")
+
+- **Reusable as is, for any film or cloth task:**
+  - In `flexbag.py`:
+    - `bag_mesh` + `add_bag`: a parametric sealed two-layer pouch, added to any MjSpec scene with the right solver
+      settings.
+    - `BagHelper`: vertex queries, bag frame, mouth opening, inside and closed checks.
+    - `AttachPool`: a runtime pool of `connect` equalities, for grasping film or gluing. A teleop grip button can use
+      it the same way.
+    - The surface-plane contact bits (`SURFACE_BITS`).
+  - In `bag_pack.py`:
+    - `BagEnv`'s grasp assist, which runs on every action, scripted or teleop.
+    - `YawIK`: gripper yaw control on top of `ArmIK`.
+    - `BagArm.jog`: the end-effector velocity hook.
+    - The finger-pad contact setup: pads touch the item but not the film.
+  - From Task 1: `base.py` (`Task`, `TaskEnv`, `WaypointArm`, `Recorder`, `run_episode`).
+- **Lessons that carry over:**
+  - Flex needs the discrete integrator, and the arm PD is unchanged under it.
+  - Use planes, not static boxes, under IPC flexes.
+  - Light flexes need numerically heavier vertices to carry a rigid item.
+  - Plan from the deformable's current shape, not its rest pose.
+  - Watch for state leaking through `apply()` during `reset()`.
+- **Bag-specific:**
+  - `STATION`: the riser, positions and item.
+  - The `BagPackPolicy` waypoints: lip pinch, insert lane, flap fold.
+  - The glue fallback thresholds and the success thresholds.
+- A new deformable item in this scene should be one generator module plus one task file, as here. The arms, cameras,
+  room, harness and recorder are untouched.
