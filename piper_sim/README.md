@@ -606,3 +606,122 @@ The video has the same layout as Task 1: cam3 on top, the two wrist cameras belo
   - The glue fallback thresholds and the success thresholds.
 - A new deformable item in this scene should be one generator module plus one task file, as here. The arms, cameras,
   room, harness and recorder are untouched.
+
+## Task 2b: item into a clear zip bag (지퍼백), press the zip shut (NOR-208, 2026-12-20)
+
+A second bag type on the same station. Two new files in `piper_sim/tasks/`, and no shared file was changed
+(`flexbag.py`, `bag_pack.py` and `base.py` are untouched):
+- `zipbag.py`: the zip bag (70 lines; built on `flexbag.py`).
+- `zip_pack.py`: the task, the zip assist, the closing plan, the CLI (238 lines; built on `bag_pack.py`).
+
+```sh
+.venv/bin/python piper_sim/tasks/zip_pack.py run --seed 100 -v          # one episode, print the phases
+.venv/bin/python piper_sim/tasks/zip_pack.py run --seed 100 --video piper_sim/renders/zip_pack.mp4
+.venv/bin/python piper_sim/tasks/zip_pack.py eval --episodes 20 --out piper_sim/tasks/results/zip_pack_eval.json
+.venv/bin/python piper_sim/tasks/zip_pack.py stills --seed 100          # renders/zip_pack_stills.jpg (cam3, A wrist, B wrist)
+.venv/bin/python piper_sim/tasks/zip_pack.py scene                      # write tasks/zip_pack_scene.xml (inspection)
+.venv/bin/python piper_sim/tasks/zip_pack.py run --seed 100 --no-zip    # without the zip assist (see below)
+```
+
+### What happens
+
+1. A pinches the front lip and lifts it. This step is the same as the mailer.
+2. B carries the item in under the lip, lets go and backs out. Also the same as the mailer, except the item goes in
+   3.5 cm off the bag's centre line, not 5 cm.
+3. A lets go of the lip, and the lip falls back onto the back panel.
+4. A closes its fingers and presses along its half of the zip, from the sealed end to just past the middle, then
+   lifts away.
+5. B then presses the other half the same way. One arm at a time, so the hands never meet over the middle.
+
+### The bag (`zipbag.py`)
+
+- **Size:** 20 × 25 cm (GUESS). The parameters are `ZIPBAG`, a copy of `flexbag.BAG` with these changes:
+  - No glue.
+  - No fold-over flap. The back panel goes only 12 mm past the zip (GUESS), as the strip above a real zip.
+    - With the two edges flush, lifting the front lip dragged the back edge up with it, and the item went under the
+      bag. The 12 mm strip fixes that.
+    - The front strip above the zip is left out: the arm pinches the front lip there.
+- **Same as the mailer:** film material, mesh builder (`flexbag.bag_mesh` + `add_bag`), seams, mass trick and
+  solver settings.
+- **The zip:** the mouth row of the back panel and the lip row of the front panel are the two zip strips. The 5
+  interior vertex pairs count; the two end pairs are sealed seams.
+
+### Assists (disclosed)
+
+- **Film grasp:** the same as Task 2. Connect equalities (`AttachPool`) hold the lip; the pads touch only the item.
+- **Zip assist (`ZipEnv`):** a real zip shuts because two plastic profiles snap together under a finger. A 33 mm
+  shell mesh has no profile, so the sim joins a pair with a soft connect weld when all of these hold:
+  - The gripper is commanded shut, and the fingers are shut on nothing (not on film, not on the item).
+  - The fingertip passes within 2 cm (xy) and 2 cm above the pair's front vertex.
+  - The two strips are already within 3 cm of each other.
+- The fingers still do not touch the film: the press is a trigger, not a contact. A teleop user closes the gripper
+  and runs it along the zip the same way.
+- **Without the assist** (`--no-zip`, seed 100): the item still goes in, but 0 of 5 pairs are joined, so the task
+  fails. The strips do touch (4 of 5 within 6 mm), because the open bag lies flat.
+
+### Success check (`ZipPackTask.success`)
+
+Judged 1 s after both arms are done:
+- **Item inside:** the same test as Task 2 (`BagHelper.item_inside`).
+- **Zip closed:** at least 80 % of the 5 interior pairs are joined. A pair is joined when the zip weld is engaged
+  and the two strips are within 6 mm.
+  - Touching alone does not count, because an open bag lying flat touches too. It is reported as `zip_touching`.
+  - Since the weld pulls the strips together, "joined" says the zip was pressed where the strips were close. It does
+    not say the zip would hold if pulled.
+
+### Results (`tasks/results/zip_pack_eval.json`)
+
+| seeds | success | item inside | zip closed | pairs joined | sim time per episode | wall time (Mac mini, one process) |
+|---|---|---|---|---|---|---|
+| 100–119 | **20/20** | 20/20 | 20/20 | 5/5 in 18 seeds, 4/5 in 2 | 31–33 s | ~12.6 s (≈2.5× real time) |
+| 100, `--no-zip` | 0/1 | 1/1 | 0/1 | 0/5 (4/5 touching) | 31.6 s | |
+
+- **Seeds 103 and 106** pass at exactly the 80 % line: the pair nearest B's sealed end stays 38 mm open (the lip had
+  not settled there), so it is out of the assist's 3 cm reach. In seed 106 the right seam was also pulled in to 66 mm.
+- **Speed:** the smaller bag (7 × 9 vertices per panel) runs about 2.5× faster than the mailer, so 100 scripted
+  demos ≈ 21 min on one core.
+- **IK:** A's worst error on arriving at a waypoint is ≤ 1 mm in 19 seeds (15 mm once). B's is up to 38 mm, briefly,
+  while backing out of the bag deep in its reach. The same happens in the mailer task (26 mm).
+
+### GUESS list
+
+- Bag 20 × 25 cm, 12 mm back strip above the zip, film as `flexbag.BAG`, mass 30 g (real: ~5.5 g of 60 µm PE).
+- Item insert line 3.5 cm off the centre (`STATION["insert_x"]`). At 5 cm the item hits the side seam of this
+  narrower bag (lifting pulls the seams in) and pushes the bag away.
+- Item insert height 28 mm (tcp above the board, `ZipPackPolicy.INSERT_Z`; the mailer uses 20 mm).
+  - There is no flap on the board in front of the mouth for the item to ride on.
+  - Lower, the item catches the back panel's edge.
+- Zip thresholds: press reach 2 cm, strips within 3 cm, joined at 6 mm, 80 % of pairs.
+- The bag lies flat, zip toward the arms. Jeff's other option, a bag with handles tied in a knot, was left out:
+  a knot is too hard to simulate.
+
+### Reused vs new (env-reuse hypothesis)
+
+Result: a second bag type took one generator module (70 lines) and one task file (238 lines). No shared file was
+changed, so the mailer eval is unchanged by construction.
+- **Reused unchanged:**
+  - `base.py`: Task, TaskEnv, WaypointArm, Recorder, run_episode.
+  - `flexbag.py`:
+    - `bag_mesh` and `add_bag`: the mesh, film, seams and solver settings.
+    - `BagHelper`: vertices, bag frame, `item_inside`.
+    - `AttachPool`: the grasp assist and the zip welds.
+  - `bag_pack.py`:
+    - `riser_spec`, `STATION`, the item and pad contact setup.
+    - `BagEnv`: the film grasp assist and reset handling.
+    - `YawIK` and `BagArm`.
+    - `BagPackPolicy`: lip lift, item pick, the insert plan (`ZipPackPolicy` subclasses it).
+    - `stills()`.
+- **New:**
+  - `ZIPBAG` parameters.
+  - `ZipHelper`: zip pairs, gaps, engaged/closed.
+  - `ZipEnv`: the zip assist.
+  - `ZipPackPolicy._flap_plan`: the zip press, replacing the flap fold.
+  - `ZipPackTask.success`.
+- **Changed by subclassing or override, not by editing:**
+  - `INSERT_Z` (class attribute).
+  - `insert_x`: the insert plan is called with this module's `STATION`.
+  - `ZipPackTask.build`: copies `BagPackTask.build`'s item and pad lines, because the bag call sits inside it.
+- **What did not carry over without tuning:** the insert geometry.
+  - The mailer's flap had been doing a job nobody wrote down: it was the ramp the item slid in on.
+  - A narrower bag needs the item further from the seams.
+  - Both were found from the first failed runs (item under the bag; bag pushed away) and fixed in two parameters.
