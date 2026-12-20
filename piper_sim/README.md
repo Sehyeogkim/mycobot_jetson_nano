@@ -159,3 +159,139 @@ Prices are list prices read on 2026-12-19:
 | gemini-3-flash-preview | 0.001–0.012 | 0.02–0.23 |
 | gpt-5.6-terra / luna / sol | 0.004–0.043 / 0.0004–0.004 / 0.009–0.107 | 0.07–0.85 / 0.01–0.09 / 0.18–2.14 |
 | claude-opus-5-5 / sonnet-5-5 / haiku-5-5 | 0.010–0.084 / 0.005–0.042 / 0.0002–0.002 | 0.20–1.69 / 0.10–0.84 / 0.005–0.04 |
+
+## Task 1: tennis ball into a box, close the box (NOR-205, 2026-12-20)
+
+Everything is in `piper_sim/tasks/`. **No shared file was changed**: `build_scene.py`, `sim_env.py`, `policy.py`,
+`make_textures.py`, `scene.xml` and the basket task behave and look exactly as before. The only additions outside
+`tasks/` are new files: three textures in `textures/` (`kraft.png`, `flute_edge.png`, `tape.png`) and the renders below.
+
+```sh
+.venv/bin/python piper_sim/tasks/box_textures.py                      # (re)make the cardboard textures (seed 205)
+.venv/bin/python piper_sim/tasks/box_ball.py run --seed 100 -v        # one episode, print the phases
+.venv/bin/python piper_sim/tasks/box_ball.py run --seed 100 --video piper_sim/renders/box_ball.mp4
+.venv/bin/python piper_sim/tasks/box_ball.py eval --episodes 20 --out piper_sim/tasks/results/box_ball_eval.json
+.venv/bin/python piper_sim/tasks/box_compare.py                       # renders/box_ball_compare_{cam3,a_wrist,b_wrist}.jpg
+.venv/bin/python piper_sim/tasks/box_ball.py scene                    # write tasks/box_ball_scene.xml (inspection)
+```
+
+The video shows cam3 (640×360) on top and the A and B wrist cameras (320×240 each) below, in real time.
+
+### The box and why it has one lid
+
+- The box is a mailer-style cardboard box: inside 16 × 14 × 10 cm, 4 mm board.
+- It has **one full-width lid**, hinged on the top edge nearest the arms (+y). The lid rests open at 115°, against a stop.
+- Why not 2–4 flaps: the PIPER has a parallel gripper, and our IK keeps it pointing down.
+  - It can push, but it cannot hold one flap down while it folds the next.
+  - Four-flap boxes need the flaps closed in order, and real flaps spring back open.
+  - A single lid only has to be pushed past about 75°. Gravity then shuts it, and one press seats it.
+- The hinge has damping and dry friction, like a cardboard crease. Checked in the sim:
+  - Released at 80°, the lid stays.
+  - Released at 100°, it falls open.
+  - In the scripted runs, the lid goes from 75° to closed in about 1.1 s while B is still pushing. The last ~30° it
+    falls on its own, in about 0.25 s.
+- The lid is the box's child body, and MuJoCo skips parent–child contacts. So explicit `<pair>`s between the lid and the
+  four walls let it rest on the rim.
+- The box is a free body (55 g), so pushes can slide it. Over seeds 100–119 it moved 1.7 mm on average and at most
+  13 mm. The success check uses the box's final pose, so a slid box still counts.
+- The box sits between the two cars at (−0.04, −0.07) m. Per seed it moves ±2 cm and turns ±8.6°.
+  - This is the only place both arms reach with the gripper down. Each arm reaches about 0.48 m from its base.
+  - At y = −0.12, arm A could not reach the drop point at its 0.30 m carry height. IK missed by up to 17 cm and the
+    success rate was 16/20. So the carry height is now 0.22 m.
+
+### Scripted policy (`BoxBallPolicy`, privileged: reads the true ball, box and lid poses)
+
+- **Arm A:** open → above the ball → down → grip → lift to 0.22 m → over the box → lower (ball 4 cm above the rim) →
+  release → up → home.
+- **Arm B:**
+  - It waits until A has let go and is moving up.
+  - Then, with its fingers closed as a pusher, it touches the lid's outer face, 75% of the way out from the hinge and
+    5 cm toward B's side. It sweeps an arc about the hinge from the lid's current angle down to 15°.
+  - It presses the middle of the closed lid (on B's side), then retreats and goes home.
+- `max_ik_err_mm` in each result is the worst IK error when the arm arrives at a waypoint.
+  - It is under 1 mm, except up to about 28 mm for B at the start of the push. There, the lid's contact holds the fingers back.
+
+### Success check (`BoxBallTask.success`, ground truth)
+
+- **Ball inside:** the ball's centre, in the box frame, is inside the inner volume: |x| < 8 cm, |y| < 7 cm, and
+  between the floor and the rim.
+- **Lid closed:** the hinge angle is below 8°. A closed lid rests at about 0°.
+- Success needs both.
+- Checked that it fails:
+  - with no action (ball on the floor, lid at 115°);
+  - with the ball in the box but the lid open.
+
+### Results (`tasks/results/box_ball_eval.json`)
+
+| seeds | success | ball in box | lid closed | sim time per episode | wall time (Mac mini) |
+|---|---|---|---|---|---|
+| 100–119 | **20/20** | 20/20 | 20/20 | ~20–21 s | ~0.2 s |
+| 1000–1199 (extra check) | 200/200 | | | | |
+
+This is a privileged, open-loop scripted policy, so 100% only shows that the task, the physics and the success check
+work. It says nothing about how hard the task is for a learned policy.
+
+After the drop, the ball rolls to a corner of the box: the ball has no rolling resistance. A real felt ball would stop sooner.
+
+### Realistic look (box scene only)
+
+- **Physics geoms** are plain boxes in hidden group 3.
+- **What the cameras see** is look-only geometry in group 1, the same pattern as the can and ball in NOR-202:
+  - board panels with kraft faces and corrugated cut edges (the corrugation shows on the rims and on the lid's free edge);
+  - rounded folds as cylinders at the corners, along the bottom and at the hinge crease;
+  - a packing-tape strip up each end.
+- **Textures:** `tasks/box_textures.py` makes them procedurally with numpy and a fixed seed. Nothing is downloaded (CC0).
+  - It is a separate file so the random stream of `make_textures.py` does not change.
+  - Feature sizes are real: the texture coordinates are in metres, so the flute washboard repeats every 6.5 mm.
+- **Lighting:** `SCENE_LOOK` in `box_ball.py` applies only when this task builds its scene. The target lab is unknown, so
+  every value is a GUESS (a university lab, LED ceiling panels likely).
+  - The orange task-zone tint is hidden. It is a planning marker, not a floor colour.
+  - One 60 × 60 cm LED panel (spot light, `bulbradius` 0.3) casts the shadows.
+    - It hangs up and behind the work area, so the box, the open lid and the arms throw soft shadows forward, where the
+      cameras see them.
+    - Its shadow map covers only about ±1 m (`shadowscale` 0.25). That removed the jagged shadow edges inside the box.
+  - The two room lamps over the zone stop casting shadows, and their diffuse drops from 0.36 to 0.12. Headlight ambient
+    drops from 0.12 to 0.10.
+    - Without the tint, the bare floor had clipped: 79% of cam3 pixels were at 255. Now 0.7% are, against 7.7% in the
+      basket scene.
+  - Cardboard materials have low specular, so lamps don't blow them out.
+- `box_ball.REALISTIC = False` gives the physics-only look (flat boxes, shared lighting) for comparisons.
+- **Compare sheets** (`renders/box_ball_compare_{cam3,a_wrist,b_wrist}.jpg`, seed 100):
+  - Columns: physics-only look | realistic | realistic + D435 effects. Rows: RGB, then depth.
+  - Depth hardly changes between the two looks: the look-only geometry is within a few mm of the physics boxes.
+  - The wrist cameras also get the D435 stereo shadows. That is existing `sensor_fx` behaviour; the wrist camera model is still unknown.
+
+### Parameters and GUESS list (`BOX`, `BALL`, `SCENE_LOOK` in `box_ball.py`)
+
+| value | GUESS? | note |
+|---|---|---|
+| box inside 16 × 14 × 10 cm, wall 4 mm, lid 4 mm | GUESS | small mailer box that fits a 6 cm ball |
+| box 55 g, lid 15 g, friction 0.5 on the floor | GUESS | about 0.6 kg/m² single-wall board |
+| hinge damping 0.005 N·m·s/rad, friction 0.002 N·m | GUESS | lid stays near vertical; falls the last ~30° in ~0.25 s |
+| lid rest angle 115°, closed threshold 8° | chosen | |
+| box position (−0.04, −0.07) m, jitter ±2 cm / ±8.6° | chosen for reach | real placement unknown |
+| ball start x −0.50…−0.32, y −0.22…−0.06 m | chosen for reach | |
+| ball r 3.0 cm, 58 g (same ball as the basket task) | from NOR-202 | a real tennis ball is r 3.3 cm |
+| B-flute 6.5 mm, kraft colour, tape colour | GUESS | |
+| lab panel position, intensities, ambient | GUESS | real lab unknown |
+
+### Generic vs box-specific (for the next tasks, e.g. the bag task)
+
+- **Generic, in `tasks/base.py`:**
+  - `base_spec()` (scene hook): it is the shared scene minus the basket task's props.
+  - `Task` template: `build(spec)`, `randomize(m, d, rng)`, `extra_obs`, `success(m, d) -> (bool, details)`, `policy()`.
+  - `TaskEnv`: a `SimEnv` that compiles the task scene in memory, with the same render / depth / `sensor_fx` / step.
+    Its `obs` has `objects`, `poses` and `task`.
+  - `run_episode`, `evaluate` (JSON results), `Recorder` (cam3 + both wrists → mp4).
+  - `WaypointArm`: a per-arm step machine with `move` / `grip` / `wait` / `until` / `call` / `home`.
+    `until` and `call` let one arm wait for the other and plan from the live scene.
+- **Reusable look pieces, in `box_ball.py`:** `panel_meshes` / `add_panel` (any board panel with textured faces and
+  edges), the cardboard materials, and the box-scene lighting pattern (`SCENE_LOOK`).
+- **Box-specific:** `BOX`, `BALL`, `BoxBallTask` (props, randomisation, success), `BoxBallPolicy` (lid arc).
+
+### For teleop demos (later)
+
+- `WaypointArm` already keeps a Cartesian TCP target and turns it into joint targets with IK at 20 Hz.
+- An end-effector velocity mode is a small addition: `cur += v · dt` each tick, plus a gripper open/close.
+- `TaskEnv.obs(with_images=True)` already gives the three camera images, the joint states (6 + gripper per arm) and
+  the task state, and `act()` returns the 7-per-arm action. Recording a demo means saving those each tick.
