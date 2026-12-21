@@ -1,0 +1,184 @@
+diff --git a/piper_sim/tasks/bag_pack.py b/piper_sim/tasks/bag_pack.py
+index 71ac93d..d4b78b5 100644
+--- a/piper_sim/tasks/bag_pack.py
++++ b/piper_sim/tasks/bag_pack.py
+@@ -52,6 +52,21 @@ GLUE_FALLBACK = True
+ GLUE_REACH = 0.04                 # m: weld a folded-over flap-tip vertex only if it is this close to the front panel
+ GLUE_SOLREF = [0.05, 1.0]         # soft: the tip settles over ~0.1 s instead of snapping
+ PAD_BITS = 4                      # finger pads: collide with the item only
++# Film-only collision shapes of the PIPER hand (NOR-209), fitted to the visual meshes. Without them the film passed
++# through the fingers and the gripper plate (up to 17 mm), because the pads (item only) were the hand's only shapes
++# below the wrist. contype flexbag.HAND_BITS, conaffinity 0: they touch the film and nothing else, no mass.
++# link7 frame: y along the finger (root -0.0715 ... tip +0.005), z = closing axis (inner face at 0, body at z < 0),
++# x across. Boxes stop 1.5 mm short of the inner face (= film radius) so film pinched between the pads fits.
++# link8 is the mirror image in y.
++FINGER_FILM_BOXES = (((0.0, -0.0608, -0.0132), (0.028, 0.0108, 0.0113)),      # root (wide)
++                     ((0.0, -0.0375, -0.0100), (0.0205, 0.0125, 0.0085)),     # middle
++                     ((0.0, -0.0100, -0.0058), (0.0150, 0.0150, 0.0043)))     # tip (to the very end, y = +0.005)
++# link6 frame (tcp at z 0.12, fingers toward +z): the cross plate the fingers slide on, and the round housing
++PLATE_FILM_BOX = ((-0.0048, 0.0, 0.0535), (0.0353, 0.0728, 0.0135))
++TIP = 0.020                       # m: fingertip end below the tcp (gripper pointing down)
++# Off by default (NOR-209): with the shapes on, the lifted lip drapes over B's hand and the coarse film snags on it;
++# the scripted plan and the eval were built without them (see README, "Film penetration"). --hand-film turns them on.
++HAND_FILM = False
+ ITEM_BITS = 1 | flexbag.SURFACE_BITS | PAD_BITS   # item: arms, board, pads, film
+ 
+ STATION = dict(
+@@ -73,6 +88,23 @@ STATION = dict(
+ )
+ 
+ 
++def add_hand_film_shapes(spec, arm):
++    """Film-only boxes / capsule on one PIPER hand (see FINGER_FILM_BOXES). Massless, invisible (group 3)."""
++    # friction 0.2 with priority (else the pair takes MuJoCo's default 1.0): smooth gripper plastic on OPP film. GUESS
++    kw = dict(contype=flexbag.HAND_BITS, conaffinity=0, density=0, group=3, rgba=[0.2, 0.8, 1.0, 0.4],
++              friction=[0.2, 0.005, 0.0001], priority=2, solref=[0.004, 1.0], solimp=[0.95, 0.99, 0.001, 0.5, 2])
++    for link, sy in (("link7", 1.0), ("link8", -1.0)):
++        for k, (c, half) in enumerate(FINGER_FILM_BOXES):
++            spec.body(f"{arm}/{link}").add_geom(name=f"{arm}/{link}_film{k}", type=mujoco.mjtGeom.mjGEOM_BOX,
++                                                pos=[c[0], sy * c[1], c[2]], size=list(half), **kw)
++    b6 = spec.body(f"{arm}/link6")
++    c, half = PLATE_FILM_BOX
++    b6.add_geom(name=f"{arm}/link6_film_plate", type=mujoco.mjtGeom.mjGEOM_BOX, pos=list(c), size=list(half), **kw)
++    # round housing (z 0 .. 0.067, r 28.5 mm); the arm's own capsule there is 2 mm thinner
++    b6.add_geom(name=f"{arm}/link6_film_body", type=mujoco.mjtGeom.mjGEOM_CYLINDER, pos=[0, 0, 0.0335],
++                size=[0.0287, 0.0335, 0], **kw)
++
++
+ def riser_spec(spec, S=STATION):
+     """Board: look-only boxes + one collision plane at board height that only the bag and the item touch (bit 2).
+     A plane instead of a box because IPC flex-vs-box contact is ~15x slower here; arms (bit 1) pass through it, which
+@@ -121,6 +153,8 @@ class BagPackTask(Task):
+                     g.name = f"{arm}/{link}_pad{k}"
+                     # rubber pad on cardboard: 1.0 (the item's own 0.4 is for sliding on the film)
+                     spec.add_pair(geomname1=g.name, geomname2="item_box", condim=4, friction=[1.0, 1.0, 0.02, 0.001, 0.001])
++            if HAND_FILM:
++                add_hand_film_shapes(spec, arm)        # after the pad loop: film only, not item pads
+         flexbag.AttachPool(spec, "bag/back_0", len(self.mesh["xs"]), "world", "glue")   # used only by GLUE_FALLBACK
+         return spec
+ 
+@@ -239,15 +273,25 @@ class BagEnv(TaskEnv):
+         for which in ("front", "back"):
+             v = self.task.helper.verts(d, which)
+             rel = (v - c) @ R
+-            ok = (np.abs(rel[:, 0]) < 0.022) & (np.abs(rel[:, 1]) < 0.034) & (np.abs(rel[:, 2]) < 0.012)
++            # window around the pads, reaching 6 mm past the fingertips (pad centre to tip end: 35 mm) and 20 mm to
++            # either side of the closing plane: the fingertips now touch the film (NOR-209), so a film lying flat is
++            # under / beside the closing tips rather than between the pads
++            ok = (np.abs(rel[:, 0]) < 0.022) & (np.abs(rel[:, 1]) < 0.046) & (np.abs(rel[:, 2]) < 0.020)
+             if ok.any():
+                 idx = np.where(ok)[0]
+                 top = v[idx, 2].max()
+                 if best is None or top > best[0] + 0.001:
+                     best = (top, which, idx[np.argsort(np.linalg.norm(v[idx] - c, axis=1))[:2]])
+         if best:
++            b7 = self.m.body(f"{arm}/link7").id
++            R7, x7 = d.xmat[b7].reshape(3, 3), d.xpos[b7]
+             for i in best[2]:
+-                pool.attach(d, self.m.body(self.task.helper.vertex_body(best[1], i)).id)
++                vb = self.m.body(self.task.helper.vertex_body(best[1], i)).id
++                # hold the vertex on the plane where the pads meet (link7 z = 0), within the finger's width and
++                # length: pinched between the pads, not left inside a finger (NOR-209)
++                rel = R7.T @ (d.xpos[vb] - x7)
++                rel = np.array([np.clip(rel[0], -0.010, 0.010), np.clip(rel[1], -0.060, 0.003), 0.0])
++                pool.attach(d, vb, offset=R7 @ rel)
+ 
+ 
+ class YawIK(ArmIK):
+@@ -296,16 +340,18 @@ class BagArm(WaypointArm):
+ 
+ class BagPackPolicy(Policy):
+     name = "scripted bag pack"
+-    PINCH_Z = 0.016        # tcp above the board when pinching film: pad bottoms ~1 mm above the board
++    PINCH_Z = 0.023        # tcp above the board when pinching film: fingertips 3 mm up, on the film (NOR-209; was
++                           # 0.016 with the tips 4 mm inside the board)
+     LIP_IN = 0.012         # pinch this far inside the lip (pads straddle the lip vertex)
+     HOLD_UP = 0.12         # lift the lip this high above the board
+     CARRY = 0.08           # item carry height above the board
+-    GRASP_Z = 0.017        # tcp above the board when gripping the item: pad bottoms 2 mm above the board
+-    PASS_Z = 0.040         # tcp height passing over the flap into the mouth (item 23..43 mm up, lip ~70 mm there)
+-    INSERT_Z = 0.020       # tcp height above the board while pushing the item in (item bottom ~6 mm up: it slides
+-                           # over the back panel instead of dragging it)
++    GRASP_Z = 0.021        # tcp above the board when gripping the item: fingertips 1 mm above the board
++    PASS_Z = 0.044         # tcp height passing over the flap into the mouth (item 23..43 mm up, lip ~70 mm there)
++    INSERT_Z = 0.025       # tcp height above the board while pushing the item in (item bottom ~4 mm up: it slides
++                           # over the back panel instead of dragging it; fingertips 5 mm up, over the back panel)
+     TAUT = 0.03            # press this far past the folded flap length (pulls it flat)
+-    PRESS_Z = 0.010        # tcp above the board when pressing the folded flap (pads on the film)
++    PRESS_Z = 0.027        # tcp above the board when pressing the folded flap: fingertips on the three film layers
++                           # (top at ~8.5 mm), 1.5 mm into them (NOR-209; 0.010 put the tips 10 mm into the board)
+ 
+     def __init__(self, task):
+         self.task = task
+diff --git a/piper_sim/tasks/flexbag.py b/piper_sim/tasks/flexbag.py
+index 0814d97..bf9b1d2 100644
+--- a/piper_sim/tasks/flexbag.py
++++ b/piper_sim/tasks/flexbag.py
+@@ -83,8 +83,8 @@ def _flexcomp(name, pts, tris, p, sticky, mass):
+     material="bag_film" point="{' '.join(f'{v:.5f}' for v in pts.ravel())}" element="{' '.join(map(str, tris))}">
+     <elasticity young="{p["young"]}" poisson="{p["poisson"]}" thickness="{p["thickness"]}" elastic2d="both"
+                 damping="{p["damping"]}"/>
+-    <contact ipc="true" selfcollide="none" condim="3" friction="{p["friction"]} 0.005 0.0001" contype="3"
+-             conaffinity="3"{glue}/>
++    <contact ipc="true" selfcollide="none" condim="3" friction="{p["friction"]} 0.005 0.0001" contype="{FLEX_BITS}"
++             conaffinity="{FLEX_BITS | HAND_BITS}"{glue}/>
+   </flexcomp>'''
+ 
+ 
+@@ -209,6 +209,10 @@ class BagHelper:
+ # conaffinity 2 holds up the bag (contype 3) and the item, while the arms (bit 1 only) pass through it.
+ SURFACE_BITS = 2
+ FLEX_BITS = 3
++# 8 = "touches film only": the film also has it in its conaffinity, nothing else does. A task gives the robot hand
++# film-only collision shapes with contype HAND_BITS, conaffinity 0 (NOR-209: without them the film passed through the
++# finger meshes), and they touch nothing else: not the item, not the arm's own links, not the board.
++HAND_BITS = 8
+ 
+ 
+ class AttachPool:
+diff --git a/piper_sim/tasks/zip_pack.py b/piper_sim/tasks/zip_pack.py
+index f004c81..99de5ba 100644
+--- a/piper_sim/tasks/zip_pack.py
++++ b/piper_sim/tasks/zip_pack.py
+@@ -41,7 +41,7 @@ STATION = dict(bag_pack.STATION, insert_x=0.035)
+ 
+ ZIP_ASSIST = True       # disclosed in README: a finger pressing on a zip pair joins it (soft weld)
+ PRESS_R = 0.02          # m: the fingertip joins a pair when it passes within this distance (xy) of the front vertex
+-PRESS_H = 0.02          # m: ... and is no higher than this above it
++PRESS_H = 0.006         # m: ... and the fingertip (bag_pack.TIP below the tcp) is no higher than this above it
+ FINGERS_SHUT = 0.003    # m: finger joint opening below which the fingers hold nothing
+ 
+ 
+@@ -72,6 +72,8 @@ class ZipPackTask(BagPackTask):
+                     g.name = f"{arm}/{link}_pad{k}"
+                     spec.add_pair(geomname1=g.name, geomname2="item_box", condim=4,
+                                   friction=[1.0, 1.0, 0.02, 0.001, 0.001])
++            if bag_pack.HAND_FILM:
++                bag_pack.add_hand_film_shapes(spec, arm)   # after the pad loop: film only, not item pads
+         # The zip welds. Named "glue" because BagEnv binds and releases a pool of that name.
+         flexbag.AttachPool(spec, "bag/back_0", len(self.mesh["xs"]), "world", "glue")
+         return spec
+@@ -125,7 +127,7 @@ class ZipEnv(BagEnv):
+             for i, j in h.zip_pairs:
+                 if j in self.zipped:
+                     continue
+-                if (np.hypot(*(tcp[:2] - f[j, :2])) < PRESS_R and tcp[2] < f[j, 2] + PRESS_H
++                if (np.hypot(*(tcp[:2] - f[j, :2])) < PRESS_R and tcp[2] - bag_pack.TIP < f[j, 2] + PRESS_H
+                         and np.linalg.norm(f[j] - b[i]) < zipbag.ZIP_REACH
+                         and self.glue.attach(d, self.m.body(h.vertex_body("front", j)).id,
+                                              body1=self.m.body(h.vertex_body("back", i)).id, offset=lift,
+@@ -138,10 +140,11 @@ class ZipPackPolicy(BagPackPolicy):
+     A presses from its end of the zip to just past the middle, lifts away; B then presses from the other end to just
+     past the middle. One arm at a time so the hands never meet over the middle."""
+     name = "scripted zip pack"
+-    INSERT_Z = 0.028       # bag_pack slides the item in at 0.020 (item bottom ~3 mm up) over the mailer's flap, which
++    INSERT_Z = 0.032       # bag_pack slides the item in at 0.025 (item bottom ~4 mm up) over the mailer's flap, which
+                            # lies on the board in front of the mouth. The zip bag has only a 12 mm strip there, so the
+-                           # item would catch the back panel's edge and push it in: go in 8 mm higher and drop it.
+-    ZIP_Z = 0.012          # tcp above the board while pressing (fingertips on the zip line)
++                           # item would catch the back panel's edge and push it in: go in 7 mm higher and drop it.
++    ZIP_Z = 0.024          # tcp above the board while pressing: fingertips on the zip line (strip tops ~5 mm up),
++                           # 1 mm into it (NOR-209; 0.012 put the tips 8 mm into the board)
+     OVERLAP = 0.012        # each arm presses this far past the middle
+     END_IN = 0.012         # start this far in from the sealed end
+ 
