@@ -75,3 +75,24 @@ In the clips and stills:
 - left: the normal render;
 - right: the hand drawn see-through, with film inside the hand in red, film inside the item in yellow, and grip welds
   in cyan.
+
+## Option A attempt (hand–film collision on): stopped, not merged
+
+`nor209_optionA_wip.patch` contains the work in progress (apply with `git apply`). The task code in the repo is unchanged.
+It adds film-only hand shapes (contype 8), stiffer item contact, a lip release that lowers the lip first, film-mode
+heights, a `--hand-film on|off` flag and the `PIPER_HAND_FILM` env var.
+
+| run | success | finger max (mm) | item max (mm) | physics wall / episode |
+|---|---|---|---|---|
+| fast (current), bag seeds 100–119 | 18/20 | 16.8 (seed 100) | 1.3 | 27.6 s |
+| fast (current), zip seeds 100–119 | 20/20 | 15.2 (seed 100) | 2.7 | 12.6 s |
+| A, stiff item contact, bag seed 100 | 1/1 | 5.8 (only at the grasp weld) | 0 | 113 s (4.1×) |
+| A, item solref 0.01, bag seeds 100–103 | 1/4 | 11.5 | 9.4 | ~97 s |
+| A, zip seed 100 | 0/1 (item not counted inside) | 5.4 (grasp weld) | 0.3 | 19.5 s |
+
+The main failure: while B pushes the item in, its fingers and the item push against the lifted front panel. The
+30 g bag slides or crumples with them, and the item ends up outside the bag. Fixes that did not reach the target:
+- higher grip on the item;
+- taping the bag's bottom edge to the board;
+- lower hand friction;
+- switching B's hand shapes off only during the insert (2 of 4 seeds passed).
