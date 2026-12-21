@@ -28,6 +28,7 @@ The item box is held by friction only. Units: metres, radians.
 """
 import argparse
 import json
+import os
 import pathlib
 import sys
 
@@ -52,6 +53,26 @@ GLUE_FALLBACK = True
 GLUE_REACH = 0.04                 # m: weld a folded-over flap-tip vertex only if it is this close to the front panel
 GLUE_SOLREF = [0.05, 1.0]         # soft: the tip settles over ~0.1 s instead of snapping
 PAD_BITS = 4                      # finger pads: collide with the item only
+# Film-only collision shapes of the PIPER hand (NOR-209), fitted to the visual meshes. Without them the film passed
+# through the fingers and the gripper plate (up to 17 mm), because the pads (item only) were the hand's only shapes
+# below the wrist. contype flexbag.HAND_BITS, conaffinity 0: they touch the film and nothing else, no mass.
+# link7 frame: y along the finger (root -0.0715 ... tip +0.005), z = closing axis (inner face at 0, body at z < 0),
+# x across. Boxes stop 1.5 mm short of the inner face (= film radius) so film pinched between the pads fits.
+# link8 is the mirror image in y.
+FINGER_FILM_BOXES = (((0.0, -0.0608, -0.0132), (0.028, 0.0108, 0.0113)),      # root (wide)
+                     ((0.0, -0.0375, -0.0100), (0.0205, 0.0125, 0.0085)),     # middle
+                     ((0.0, -0.0100, -0.0058), (0.0150, 0.0150, 0.0043)))     # tip (to the very end, y = +0.005)
+# link6 frame (tcp at z 0.12, fingers toward +z): the cross plate the fingers slide on, and the round housing
+PLATE_FILM_BOX = ((-0.0048, 0.0, 0.0535), (0.0353, 0.0728, 0.0135))
+TIP = 0.020                       # m: fingertip end below the tcp (gripper pointing down)
+# Two modes (NOR-209), fixed when a task scene is built (task.hand_film):
+#   off (default, "fast", the NOR-204/208 behaviour): the film passes through the fingers and the gripper plate
+#        (up to ~17 mm, see renders/nor209/README.md).
+#   on  (EXPERIMENTAL, "accurate", for videos / penetration measurement only): the hand shapes above touch the film;
+#        the scripted heights keep the fingertips on the film (BagPackPolicy.FILM_Z); grasp welds hold the film between
+#        the pads. Much lower success than off (the bag slides away while the item is pushed in) and up to ~4x slower.
+# Set by --hand-film on|off, or PIPER_HAND_FILM=on in the environment.
+HAND_FILM = os.environ.get("PIPER_HAND_FILM", "off").strip().lower() in ("on", "1", "true", "accurate")
 ITEM_BITS = 1 | flexbag.SURFACE_BITS | PAD_BITS   # item: arms, board, pads, film
 
 STATION = dict(
@@ -71,6 +92,34 @@ STATION = dict(
     insert_x=0.05,                # B pushes the item in along this x (bag +x half; A's hand holds the lip at x ~ 0)
     insert_depth=0.095,           # item centre this far past the mouth (item half length 0.04 + margin)
 )
+
+
+def add_hand_film_shapes(spec, arm):
+    """Film-only boxes / capsule on one PIPER hand (see FINGER_FILM_BOXES). Massless, invisible (group 3)."""
+    # friction 0.2 with priority (else the pair takes MuJoCo's default 1.0): smooth gripper plastic on OPP film. GUESS
+    kw = dict(contype=flexbag.HAND_BITS, conaffinity=0, density=0, group=3, rgba=[0.2, 0.8, 1.0, 0.4],
+              friction=[0.2, 0.005, 0.0001], priority=2, solref=[0.004, 1.0], solimp=[0.95, 0.99, 0.001, 0.5, 2])
+    for link, sy in (("link7", 1.0), ("link8", -1.0)):
+        for k, (c, half) in enumerate(FINGER_FILM_BOXES):
+            spec.body(f"{arm}/{link}").add_geom(name=f"{arm}/{link}_film{k}", type=mujoco.mjtGeom.mjGEOM_BOX,
+                                                pos=[c[0], sy * c[1], c[2]], size=list(half), **kw)
+    b6 = spec.body(f"{arm}/link6")
+    c, half = PLATE_FILM_BOX
+    b6.add_geom(name=f"{arm}/link6_film_plate", type=mujoco.mjtGeom.mjGEOM_BOX, pos=list(c), size=list(half), **kw)
+    # round housing (z 0 .. 0.067, r 28.5 mm); the arm's own capsule there is 2 mm thinner
+    b6.add_geom(name=f"{arm}/link6_film_body", type=mujoco.mjtGeom.mjGEOM_CYLINDER, pos=[0, 0, 0.0335],
+                size=[0.0287, 0.0335, 0], **kw)
+
+
+ITEM_FILM_SOLREF = [0.004, 1.0]    # hand_film: item contacts much stiffer than the default 0.02 (else the hand
+                                   # squeezes the film into the item); costs solver time in the fold / press
+
+
+def stiffen_item(spec):
+    """hand_film mode: stiffer item contact (the item has priority 1, so its solref/solimp decide item-film pairs)."""
+    g = spec.geom("item_box")
+    g.solref = ITEM_FILM_SOLREF
+    g.solimp = [0.95, 0.99, 0.001, 0.5, 2]
 
 
 def riser_spec(spec, S=STATION):
@@ -98,6 +147,7 @@ class BagPackTask(Task):
 
     def build(self, spec):
         S = STATION
+        self.hand_film = HAND_FILM
         box_ball.add_cardboard_materials(spec)
         box_ball.apply_scene_look(spec)
         riser_spec(spec, S)
@@ -121,6 +171,10 @@ class BagPackTask(Task):
                     g.name = f"{arm}/{link}_pad{k}"
                     # rubber pad on cardboard: 1.0 (the item's own 0.4 is for sliding on the film)
                     spec.add_pair(geomname1=g.name, geomname2="item_box", condim=4, friction=[1.0, 1.0, 0.02, 0.001, 0.001])
+            if self.hand_film:
+                add_hand_film_shapes(spec, arm)        # after the pad loop: film only, not item pads
+        if self.hand_film:
+            stiffen_item(spec)
         flexbag.AttachPool(spec, "bag/back_0", len(self.mesh["xs"]), "world", "glue")   # used only by GLUE_FALLBACK
         return spec
 
@@ -183,6 +237,7 @@ class BagEnv(TaskEnv):
             self.pools = {arm: flexbag.AttachPool.from_model(self.m, f"grasp_{arm}") for arm in ARMS}
             self.glue = flexbag.AttachPool.from_model(self.m, "glue")
             self.pads = {arm: [g for g in range(self.m.ngeom) if self.m.geom_contype[g] and
+                               not self.m.geom_contype[g] & flexbag.HAND_BITS and
                                self.m.body(self.m.geom_bodyid[g]).name in (f"{arm}/link7", f"{arm}/link8")]
                          for arm in ARMS}
             self._ready = True
@@ -235,19 +290,34 @@ class BagEnv(TaskEnv):
         pads = self.pads[arm]
         c = d.geom_xpos[pads].mean(0)
         R = d.geom_xmat[pads[0]].reshape(3, 3)       # pad box axes: 0 width, 1 length, 2 thickness (closing)
+        film = getattr(self.task, "hand_film", False)
+        # hand_film: the window reaches 6 mm past the fingertips (pad centre to tip end: 35 mm) and 20 mm to either
+        # side of the closing plane: the fingertips touch the film, so film lying flat is under / beside the closing
+        # tips rather than between the pads
+        win = (0.022, 0.046, 0.020) if film else (0.022, 0.034, 0.012)
         best = None
         for which in ("front", "back"):
             v = self.task.helper.verts(d, which)
             rel = (v - c) @ R
-            ok = (np.abs(rel[:, 0]) < 0.022) & (np.abs(rel[:, 1]) < 0.034) & (np.abs(rel[:, 2]) < 0.012)
+            ok = (np.abs(rel[:, 0]) < win[0]) & (np.abs(rel[:, 1]) < win[1]) & (np.abs(rel[:, 2]) < win[2])
             if ok.any():
                 idx = np.where(ok)[0]
                 top = v[idx, 2].max()
                 if best is None or top > best[0] + 0.001:
                     best = (top, which, idx[np.argsort(np.linalg.norm(v[idx] - c, axis=1))[:2]])
-        if best:
+        if best and not film:
             for i in best[2]:
                 pool.attach(d, self.m.body(self.task.helper.vertex_body(best[1], i)).id)
+        elif best:
+            b7 = self.m.body(f"{arm}/link7").id
+            R7, x7 = d.xmat[b7].reshape(3, 3), d.xpos[b7]
+            for i in best[2]:
+                vb = self.m.body(self.task.helper.vertex_body(best[1], i)).id
+                # hold the vertex on the plane where the pads meet (link7 z = 0), within the finger's width and
+                # length: pinched between the pads, not left inside a finger (NOR-209)
+                rel = R7.T @ (d.xpos[vb] - x7)
+                rel = np.array([np.clip(rel[0], -0.010, 0.010), np.clip(rel[1], -0.060, 0.003), 0.0])
+                pool.attach(d, vb, offset=R7 @ rel)
 
 
 class YawIK(ArmIK):
@@ -306,6 +376,16 @@ class BagPackPolicy(Policy):
                            # over the back panel instead of dragging it)
     TAUT = 0.03            # press this far past the folded flap length (pulls it flat)
     PRESS_Z = 0.010        # tcp above the board when pressing the folded flap (pads on the film)
+    # The values above are the fast mode's (hand_film off): there the fingertips (TIP = 20 mm below the tcp, 5 mm past
+    # the pads) end up 3-10 mm inside the board, through the film. With hand_film on they are replaced by FILM_Z:
+    # fingertips on the film.
+    FILM_Z = dict(
+        PINCH_Z=0.023,     # fingertips 3 mm up: on the film at the lip
+        GRASP_Z=0.021,     # fingertips 1 mm above the board
+        PASS_Z=0.044,      # same item height as the fast mode (it is gripped 4 mm lower on the item)
+        INSERT_Z=0.025,    # item bottom ~4 mm up, fingertips 5 mm up, over the back panel
+        PRESS_Z=0.027,     # fingertips on the three film layers (top ~8.5 mm up), 1.5 mm into them
+    )
 
     def __init__(self, task):
         self.task = task
@@ -313,6 +393,9 @@ class BagPackPolicy(Policy):
 
     def reset(self, model, data):
         self.m = model
+        if getattr(self.task, "hand_film", False):
+            for k, v in self.FILM_Z.items():
+                setattr(self, k, v)
         self.arms = {}
         for arm in ARMS:
             ik = YawIK(model, arm)
@@ -344,10 +427,22 @@ class BagPackPolicy(Policy):
                 ("move", hold, "A: lift lip (open mouth)", 0.06),
                 self._flag("mouth_open"),
                 self._wait("item_in"),
-                ("grip", GRIP_OPEN, "A: let go of lip"),
-                ("move", hold + [0, 0, 0.04], "A: up"),
+                *self._lip_release(hold),
                 self._flag("a_clear"),
                 ("call", lambda o: self._flap_plan(o, "a"), "A: flap plan")]
+
+    def _lip_release(self, hold):
+        """Let go of the lip. Fast mode: open where it is (the lip drops 12 cm). hand_film: the film now hangs on the
+        fingers, and a lip dropped from there lands crumpled (and a crumpled film makes every later step ~10x slower to
+        solve), so A first lowers it to the board, opens, and rises slowly."""
+        if not getattr(self.task, "hand_film", False):
+            return [("grip", GRIP_OPEN, "A: let go of lip"),
+                    ("move", hold + [0, 0, 0.04], "A: up")]
+        low = np.array([hold[0], hold[1], STATION["riser_h"] + self.PINCH_Z + 0.008])
+        return [("move", low, "A: lower lip", 0.06),
+                ("grip", GRIP_OPEN, "A: let go of lip"),
+                ("move", low + [0, 0, 0.05], "A: up", 0.03),
+                ("move", hold + [0, 0, 0.04], "A: up")]
 
     def _item_plan(self, obs):
         h = STATION["riser_h"]
@@ -499,9 +594,13 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("-v", action="store_true")
     ap.add_argument("--no-glue", action="store_true", help="no flap weld fallback: IPC adhesion only")
+    ap.add_argument("--hand-film", choices=["on", "off"], help="EXPERIMENTAL: hand touches the film (on) or passes "
+                    "through it (off: fast mode). Default from PIPER_HAND_FILM, else on")
     a = ap.parse_args()
-    global GLUE_FALLBACK
+    global GLUE_FALLBACK, HAND_FILM
     GLUE_FALLBACK = not a.no_glue
+    if a.hand_film:
+        HAND_FILM = a.hand_film == "on"
     if a.cmd == "scene":
         print("wrote", TASK.write_scene(HERE / "bag_pack_scene.xml"))
         return

@@ -801,3 +801,42 @@ changed, so the mailer eval is unchanged by construction.
   - The mailer's flap had been doing a job nobody wrote down: it was the ramp the item slid in on.
   - A narrower bag needs the item further from the seams.
   - Both were found from the first failed runs (item under the bag; bag pushed away) and fixed in two parameters.
+
+## 알려진 한계 (known limits): the film passes through the hands (NOR-209, bag_pack and zip_pack)
+
+**Default mode (what eval, teleop and scripted export use):** the fingers and the gripper plate have no film
+collision. In the videos the film passes through them. Measured on seed 100 at every 2 ms step with
+`renders/nor209/measure.py`:
+
+| | bag_pack | zip_pack |
+|---|---|---|
+| film inside the finger meshes | **up to 16.8 mm**; > 2 mm for 19 s of a 29 s episode | **up to 15.2 mm**; > 2 mm for 16 s of 32 s |
+| film inside the wrist / gripper plate | 7.2 mm | 6.9 mm |
+| film inside the item | 1.3 mm | 2.7 mm |
+| film through the board / through film | 0 / 0 | 0 / 0 |
+
+- Stills with the overlap marked: `renders/nor209/bag_stills.jpg`, `renders/nor209/zip_stills.jpg`.
+- Clips: `renders/nor209/bag_clip.mp4`, `renders/nor209/zip_clip.mp4`.
+- Causes and method: `renders/nor209/README.md`.
+- This is a simulation gap, not a rendering artifact. Success numbers (bag 18/20, zip 20/20) are measured with it.
+
+**Experimental accurate mode:** `--hand-film on` on `bag_pack.py` / `zip_pack.py`, or `PIPER_HAND_FILM=on` in the
+environment. It is meant for videos and penetration measurement only, not for evals or data. It adds:
+- film-only collision boxes on the fingers and the plate (contact bit `flexbag.HAND_BITS = 8`);
+- a stiffer item contact;
+- grip and press heights that keep the fingertips on the film;
+- a lip release that lowers the lip first and rises slowly.
+
+Default off leaves the default results unchanged: the 20-seed evals and the fake teleop stream
+(`fake_streams/bag_pack.jsonl`, 2/2, 898 / 1128 frames) match HEAD exactly.
+
+Measured on seeds 100–103 (2026-12-21):
+
+| accurate mode | success | finger max | item max | speed |
+|---|---|---|---|---|
+| bag_pack | **2/4** (101, 103: the bag slides as the item goes in; the item stays out) | 11.6 mm (5.8 mm on seed 100, only at the grasp) | 0.4 mm | 2–11.5× slower than real time, ~178 s physics per episode (default: ~28 s) |
+| zip_pack | **0/4** (item not in, or the zip not joined) | 6.3 mm (at the grasp) | 0 | 0.46× real time |
+
+**Plan:** the remaining overlap is mostly while B pushes the item in. B's fingers push on the lifted front panel, and
+the light bag slides or crumples. The insert fixture will be decided after the 12/26 real-robot session: a bag
+support, a funnel, or a wider mouth opening. Until then, default mode stays as it is.

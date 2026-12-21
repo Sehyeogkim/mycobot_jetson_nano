@@ -41,7 +41,8 @@ STATION = dict(bag_pack.STATION, insert_x=0.035)
 
 ZIP_ASSIST = True       # disclosed in README: a finger pressing on a zip pair joins it (soft weld)
 PRESS_R = 0.02          # m: the fingertip joins a pair when it passes within this distance (xy) of the front vertex
-PRESS_H = 0.02          # m: ... and is no higher than this above it
+PRESS_H = 0.02          # m: ... and is no higher than this above it (fast mode: tcp; hand_film: the fingertip,
+PRESS_H_TIP = 0.006     #    bag_pack.TIP below the tcp, no higher than PRESS_H_TIP above it)
 FINGERS_SHUT = 0.003    # m: finger joint opening below which the fingers hold nothing
 
 
@@ -51,6 +52,7 @@ class ZipPackTask(BagPackTask):
     def build(self, spec):
         """bag_pack's build with the zip bag in place of the mailer (station, item and pads are the same)."""
         S = STATION
+        self.hand_film = bag_pack.HAND_FILM
         box_ball.add_cardboard_materials(spec)
         box_ball.apply_scene_look(spec)
         bag_pack.riser_spec(spec, S)
@@ -72,7 +74,11 @@ class ZipPackTask(BagPackTask):
                     g.name = f"{arm}/{link}_pad{k}"
                     spec.add_pair(geomname1=g.name, geomname2="item_box", condim=4,
                                   friction=[1.0, 1.0, 0.02, 0.001, 0.001])
+            if self.hand_film:
+                bag_pack.add_hand_film_shapes(spec, arm)   # after the pad loop: film only, not item pads
         # The zip welds. Named "glue" because BagEnv binds and releases a pool of that name.
+        if self.hand_film:
+            bag_pack.stiffen_item(spec)
         flexbag.AttachPool(spec, "bag/back_0", len(self.mesh["xs"]), "world", "glue")
         return spec
 
@@ -117,6 +123,10 @@ class ZipEnv(BagEnv):
         h, d = self.task.helper, self.d
         b, f = h.verts(d, "back"), h.verts(d, "front")
         lift = np.array([0.0, 0.0, 2 * h.mesh["params"]["radius"] + 0.0005])
+        if getattr(self.task, "hand_film", False):
+            low = lambda z_tcp, z_v: z_tcp - bag_pack.TIP < z_v + PRESS_H_TIP  # noqa: E731
+        else:
+            low = lambda z_tcp, z_v: z_tcp < z_v + PRESS_H  # noqa: E731
         for arm, a in action.items():
             # a bare fingertip press: gripper commanded shut, fingers shut on nothing (not on the item), holding no film
             if a[6] > self.CLOSE_CMD or d.joint(f"{arm}/joint7").qpos[0] > FINGERS_SHUT or self.pools[arm].attached(d):
@@ -125,7 +135,7 @@ class ZipEnv(BagEnv):
             for i, j in h.zip_pairs:
                 if j in self.zipped:
                     continue
-                if (np.hypot(*(tcp[:2] - f[j, :2])) < PRESS_R and tcp[2] < f[j, 2] + PRESS_H
+                if (np.hypot(*(tcp[:2] - f[j, :2])) < PRESS_R and low(tcp[2], f[j, 2])
                         and np.linalg.norm(f[j] - b[i]) < zipbag.ZIP_REACH
                         and self.glue.attach(d, self.m.body(h.vertex_body("front", j)).id,
                                              body1=self.m.body(h.vertex_body("back", i)).id, offset=lift,
@@ -141,7 +151,10 @@ class ZipPackPolicy(BagPackPolicy):
     INSERT_Z = 0.028       # bag_pack slides the item in at 0.020 (item bottom ~3 mm up) over the mailer's flap, which
                            # lies on the board in front of the mouth. The zip bag has only a 12 mm strip there, so the
                            # item would catch the back panel's edge and push it in: go in 8 mm higher and drop it.
-    ZIP_Z = 0.012          # tcp above the board while pressing (fingertips on the zip line)
+    ZIP_Z = 0.012          # tcp above the board while pressing (fast mode: fingertips 8 mm into the board)
+    FILM_Z = dict(BagPackPolicy.FILM_Z,
+                  INSERT_Z=0.032,  # 7 mm over bag_pack's FILM_Z insert height, as in the fast mode
+                  ZIP_Z=0.024)     # fingertips on the zip line (strip tops ~5 mm up), 1 mm into it
     OVERLAP = 0.012        # each arm presses this far past the middle
     END_IN = 0.012         # start this far in from the sealed end
 
@@ -197,9 +210,12 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("-v", action="store_true")
     ap.add_argument("--no-zip", action="store_true", help="no zip assist: pressing joins nothing")
+    ap.add_argument("--hand-film", choices=["on", "off"], help="as bag_pack.py: hand touches the film (on) or not")
     a = ap.parse_args()
     global ZIP_ASSIST
     ZIP_ASSIST = not a.no_zip
+    if a.hand_film:
+        bag_pack.HAND_FILM = a.hand_film == "on"
     if a.cmd == "scene":
         print("wrote", TASK.write_scene(HERE / "zip_pack_scene.xml"))
         return

@@ -83,8 +83,8 @@ def _flexcomp(name, pts, tris, p, sticky, mass):
     material="bag_film" point="{' '.join(f'{v:.5f}' for v in pts.ravel())}" element="{' '.join(map(str, tris))}">
     <elasticity young="{p["young"]}" poisson="{p["poisson"]}" thickness="{p["thickness"]}" elastic2d="both"
                 damping="{p["damping"]}"/>
-    <contact ipc="true" selfcollide="none" condim="3" friction="{p["friction"]} 0.005 0.0001" contype="3"
-             conaffinity="3"{glue}/>
+    <contact ipc="true" selfcollide="none" condim="3" friction="{p["friction"]} 0.005 0.0001" contype="{FLEX_BITS}"
+             conaffinity="{FLEX_BITS | HAND_BITS}"{glue}/>
   </flexcomp>'''
 
 
@@ -209,6 +209,10 @@ class BagHelper:
 # conaffinity 2 holds up the bag (contype 3) and the item, while the arms (bit 1 only) pass through it.
 SURFACE_BITS = 2
 FLEX_BITS = 3
+# 8 = "touches film only": the film also has it in its conaffinity, nothing else does. A task gives the robot hand
+# film-only collision shapes with contype HAND_BITS, conaffinity 0 (NOR-209: without them the film passed through the
+# finger meshes), and they touch nothing else: not the item, not the arm's own links, not the board.
+HAND_BITS = 8
 
 
 class AttachPool:

@@ -76,9 +76,11 @@ In the clips and stills:
 - right: the hand drawn see-through, with film inside the hand in red, film inside the item in yellow, and grip welds
   in cyan.
 
-## Option A attempt (hand–film collision on): stopped, not merged
+## Option A attempt (hand–film collision on): now an experimental flag, default off
 
-`nor209_optionA_wip.patch` contains the work in progress (apply with `git apply`). The task code in the repo is unchanged.
+Jeff chose to keep the fast mode as the default (2026-12-21). `nor209_optionA_wip.patch` was applied with the
+flag default off. The final accurate mode leaves out the experiments listed below and uses the stiff item contact.
+Its numbers are in `piper_sim/README.md` under "알려진 한계": bag 2/4, zip 0/4.
 It adds film-only hand shapes (contype 8), stiffer item contact, a lip release that lowers the lip first, film-mode
 heights, a `--hand-film on|off` flag and the `PIPER_HAND_FILM` env var.
 
