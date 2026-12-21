@@ -9,7 +9,7 @@
 
 Env reuse: almost everything comes from bag_pack.py (NOR-204) unchanged: the station (riser board, mouth position,
 item, its size/mass/friction), the film grasp assist (BagEnv), the yaw IK, and the first two thirds of the scripted
-policy (A lifts the lip, B carries the item in under it and backs out). New here: the bag (zipbag.py: no flap, no
+policy (A lifts the lip, B drops the item from above). New here: the bag (zipbag.py: no flap, no
 glue, zip pairs), the zip assist (ZipEnv) and the closing plan (ZipPackPolicy._flap_plan, which replaces the flap
 fold): A, then B, press along the zip line with closed fingers.
 Success (ZipPackTask.success): item inside (same test as bag_pack) and >= 80 % of the interior zip pairs joined
@@ -21,23 +21,18 @@ import json
 import pathlib
 import sys
 
-import mujoco
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-from base import ARMS, run_episode  # noqa: E402
+from base import run_episode  # noqa: E402
 import bag_pack  # noqa: E402
-from bag_pack import ITEM_BITS, PAD_BITS, BagEnv, BagPackPolicy, BagPackTask  # noqa: E402
-import box_ball  # noqa: E402
-import flexbag  # noqa: E402
+from bag_pack import BagEnv, BagPackPolicy, BagPackTask  # noqa: E402
 import zipbag  # noqa: E402
 from policy import GRIP_CLOSED, GRIP_OPEN  # noqa: E402
 
-# bag_pack's station, one change: the item goes in 3.5 cm off the bag's centre line, not 5 cm. The zip bag is 2 cm
-# narrower and lifting the lip pulls its side seams in, so at 5 cm the item hits the seam and pushes the bag away.
-STATION = dict(bag_pack.STATION, insert_x=0.035)
+STATION = bag_pack.STATION
 
 ZIP_ASSIST = True       # disclosed in README: a finger pressing on a zip pair joins it (soft weld)
 PRESS_R = 0.02          # m: the fingertip joins a pair when it passes within this distance (xy) of the front vertex
@@ -49,38 +44,8 @@ FINGERS_SHUT = 0.003    # m: finger joint opening below which the fingers hold n
 class ZipPackTask(BagPackTask):
     name = "zip_pack"
 
-    def build(self, spec):
-        """bag_pack's build with the zip bag in place of the mailer (station, item and pads are the same)."""
-        S = STATION
-        self.hand_film = bag_pack.HAND_FILM
-        box_ball.add_cardboard_materials(spec)
-        box_ball.apply_scene_look(spec)
-        bag_pack.riser_spec(spec, S)
-        h = S["riser_h"]
-        self.mesh = zipbag.add_zipbag(spec, pos=[S["mouth"][0], S["mouth"][1], h])
-        ix, iy, iz = S["item_size"]
-        item = spec.worldbody.add_body(name="item", pos=[S["item_pos"][0], S["item_pos"][1], h + iz / 2])
-        item.add_freejoint(name="item_free")
-        item.add_geom(name="item_box", type=mujoco.mjtGeom.mjGEOM_BOX, size=[ix / 2, iy / 2, iz / 2],
-                      mass=S["item_mass"], condim=4, friction=[S["item_friction"], 0.02, 0.001], priority=1,
-                      material="kraft", contype=ITEM_BITS, conaffinity=ITEM_BITS)
-        item.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.0003 + ix / 2, 0.012, iz / 2 + 0.0003],
-                      material="tape", **bag_pack.LOOK)
-        for arm in ARMS:
-            flexbag.AttachPool(spec, f"{arm}/link7", 2, "world", f"grasp_{arm}")
-            for link in ("link7", "link8"):
-                for k, g in enumerate(gg for gg in spec.body(f"{arm}/{link}").geoms if gg.contype):
-                    g.contype, g.conaffinity = PAD_BITS, PAD_BITS
-                    g.name = f"{arm}/{link}_pad{k}"
-                    spec.add_pair(geomname1=g.name, geomname2="item_box", condim=4,
-                                  friction=[1.0, 1.0, 0.02, 0.001, 0.001])
-            if self.hand_film:
-                bag_pack.add_hand_film_shapes(spec, arm)   # after the pad loop: film only, not item pads
-        # The zip welds. Named "glue" because BagEnv binds and releases a pool of that name.
-        if self.hand_film:
-            bag_pack.stiffen_item(spec)
-        flexbag.AttachPool(spec, "bag/back_0", len(self.mesh["xs"]), "world", "glue")
-        return spec
+    def add_film(self, spec, pos, incline):
+        return zipbag.add_zipbag(spec, pos=pos, p=dict(zipbag.ZIPBAG, incline=incline))
 
     def bind(self, m):
         self.helper = zipbag.ZipHelper(m, self.mesh)
@@ -148,26 +113,12 @@ class ZipPackPolicy(BagPackPolicy):
     A presses from its end of the zip to just past the middle, lifts away; B then presses from the other end to just
     past the middle. One arm at a time so the hands never meet over the middle."""
     name = "scripted zip pack"
-    INSERT_Z = 0.028       # bag_pack slides the item in at 0.020 (item bottom ~3 mm up) over the mailer's flap, which
-                           # lies on the board in front of the mouth. The zip bag has only a 12 mm strip there, so the
-                           # item would catch the back panel's edge and push it in: go in 8 mm higher and drop it.
-    ZIP_Z = 0.012          # tcp above the board while pressing (fast mode: fingertips 8 mm into the board)
-    FILM_Z = dict(BagPackPolicy.FILM_Z,
-                  INSERT_Z=0.032,  # 7 mm over bag_pack's FILM_Z insert height, as in the fast mode
-                  ZIP_Z=0.024)     # fingertips on the zip line (strip tops ~5 mm up), 1 mm into it
+    ZIP_Z = 0.023          # target tcp above the taped back strip
     OVERLAP = 0.012        # each arm presses this far past the middle
     END_IN = 0.012         # start this far in from the sealed end
 
-    def _insert_plan(self, obs):
-        """bag_pack's insert plan, read with this module's STATION (it looks up bag_pack.STATION when called)."""
-        saved, bag_pack.STATION = bag_pack.STATION, STATION
-        try:
-            return super()._insert_plan(obs)
-        finally:
-            bag_pack.STATION = saved
-
     def _flap_plan(self, obs, arm):        # replaces the flap fold of bag_pack (called at the same point)
-        h = STATION["riser_h"]
+        h = obs["task"]["bag_pos"][2]
         back, lip = np.array(obs["task"]["zip_back"]), np.array(obs["task"]["lip"])
         line = (back + lip) / 2                         # zip line as it is now
         x_c = float(np.median(line[:, 0]))
@@ -196,8 +147,8 @@ class ZipPackPolicy(BagPackPolicy):
 
 
 TASK = ZipPackTask()
-STILLS = ((0.6, "start"), (12.5, "item going in"), (22.0, "A presses its half of the zip"),
-          (25.7, "B presses the other half"), (29.5, "done"))
+STILLS = ((0.6, "start"), (8.6, "drop"), (18.0, "A presses its half of the zip"),
+          (22.0, "B presses the other half"), (28.0, "done"))
 
 
 def main():
@@ -243,6 +194,7 @@ def main():
         print(json.dumps(r), flush=True)
     n = sum(r["success"] for r in results)
     summary = {"task": TASK.name, "episodes": len(results), "success_rate": n / len(results), "zip_assist": ZIP_ASSIST,
+               "hand_film": TASK.hand_film,
                "item_inside": sum(r["item_inside"] for r in results),
                "zip_closed": sum(r["zip_closed"] for r in results), "results": results}
     if a.out:

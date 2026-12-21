@@ -108,7 +108,11 @@ async function build() {
     const o = document.createElement("option"); o.value = k; o.textContent = label; sel.append(o);
   }
   const s = await (await fetch("/api/state")).json();
+  if (s.task) {
+    for (const id of ["arm-a", "arm-b", "home"]) document.getElementById(id).hidden = true;
+  }
   for (const [name, c] of Object.entries(s.ctrl)) {
+    if (s.task) break;
     const arm = name.split("/")[0];
     const row = document.createElement("div");
     row.className = "row";
@@ -144,10 +148,10 @@ async function poll() {
     document.getElementById("stop").disabled = !s.running;
     document.getElementById("home").disabled = s.running;
     const objs = document.getElementById("objs");
-    objs.replaceChildren(...Object.entries(s.in_basket).map(([o, v]) => {
+    objs.replaceChildren(...Object.entries(s.in_basket ?? {[s.task]: s.success}).map(([o, v]) => {
       const el = document.createElement("div");
       el.className = v ? "yes" : "no";
-      el.textContent = `${NAMES[o]}: ${v ? "바구니 안" : "밖"}`;
+      el.textContent = s.task ? `${o} · ${v ? "성공 조건 충족" : "성공 조건 미충족"}` : `${NAMES[o]}: ${v ? "바구니 안" : "밖"}`;
       return el;
     }));
     document.getElementById("err").textContent = s.error || "";

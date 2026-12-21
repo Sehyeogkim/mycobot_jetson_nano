@@ -8,22 +8,14 @@
     add --no-glue to run/eval to switch the flap weld fallback off (IPC adhesion only)
 
 The bag is a MuJoCo flex (tasks/flexbag.py): two film panels sealed on three sides, open mouth, fold-over flap with
-glue. Roles (scripted, privileged: reads true vertex / item positions):
-  A pinches the front panel at the mouth and lifts it -> the mouth opens (and the bag slides ~4 cm toward the arms);
-  B picks the item (a small kraft box), carries it high to a lane beside A's hand, comes down outside the mouth,
-  slides it in under the lifted lip, lets go, backs out (planned from where the lip is at that moment);
-  A lets go of the lip; A and B each pinch the flap near a corner, fold it over the mouth line together, press it a
-  little past flat (taut), release.
+glue. A lifts the front lip while B drops the friction-held box above the mouth. The taped back panel and
+inclined board guide it downhill. Both arms then fold and press the flap.
 Success (ground truth, BagPackTask.success): item between the two panels (front panel above it, back below) and
 between the side seams where they are now; flap tip folded past the mouth and lying on the front panel for >= 70 %
 of its interior vertices, 1 s after both arms let go.
 
-Layout (GUESS, see README): the bag lies on a 10 cm riser board between the two cars. With the gripper pointing
-down, the arms cannot reach a shared area at floor height (the elbow runs into its own car); at 10 cm they share a
-strip around x = 0 and each reaches 15 cm in front of the cars on its own side.
-
-Assists (disclosed in README): the grippers hold film with AttachPool (connect equalities, flexbag.py) instead of
-friction, and the finger pads do not collide with film; the flap is held shut by the weld fallback (GLUE_FALLBACK).
+Assists: tape on the back panel, film grasp and flap welds, 30 g film. The finger pads grip the item and
+separate massless collision shapes on the same fingers and plate touch the film.
 The item box is held by friction only. Units: metres, radians.
 """
 import argparse
@@ -65,32 +57,21 @@ FINGER_FILM_BOXES = (((0.0, -0.0608, -0.0132), (0.028, 0.0108, 0.0113)),      # 
 # link6 frame (tcp at z 0.12, fingers toward +z): the cross plate the fingers slide on, and the round housing
 PLATE_FILM_BOX = ((-0.0048, 0.0, 0.0535), (0.0353, 0.0728, 0.0135))
 TIP = 0.020                       # m: fingertip end below the tcp (gripper pointing down)
-# Two modes (NOR-209), fixed when a task scene is built (task.hand_film):
-#   off (default, "fast", the NOR-204/208 behaviour): the film passes through the fingers and the gripper plate
-#        (up to ~17 mm, see renders/nor209/README.md).
-#   on  (EXPERIMENTAL, "accurate", for videos / penetration measurement only): the hand shapes above touch the film;
-#        the scripted heights keep the fingertips on the film (BagPackPolicy.FILM_Z); grasp welds hold the film between
-#        the pads. Much lower success than off (the bag slides away while the item is pushed in) and up to ~4x slower.
-# Set by --hand-film on|off, or PIPER_HAND_FILM=on in the environment.
-HAND_FILM = os.environ.get("PIPER_HAND_FILM", "off").strip().lower() in ("on", "1", "true", "accurate")
-ITEM_BITS = 1 | flexbag.SURFACE_BITS | PAD_BITS   # item: arms, board, pads, film
+# Collision is on by default. The explicit off switch is for ablation only.
+HAND_FILM = os.environ.get("PIPER_HAND_FILM", "on").strip().lower() in ("on", "1", "true", "accurate")
+ITEM_BITS = 16 | 1 | flexbag.SURFACE_BITS | PAD_BITS   # item: arms, board, pads, film
 
 STATION = dict(
-    riser_h=0.10,                 # GUESS: work board height. Floor height is out of shared reach (see docstring)
-    riser=((-0.30, 0.30), (-0.40, 0.0)),   # board x, y extent (front edge on the cars' front line y = 0)
-    tongue=((-0.115, 0.115), (0.0, 0.06)),  # board strip between the cars, under the flap
-    mouth=(0.0, -0.07),           # bag mouth centre (x, y) on the board. 7 cm in from the board edge: lifting the lip
-                                  # slides the bag ~4 cm toward the arms, and B's wrist must stay clear of its car at the
-                                  # flap corner. GUESS
+    incline=np.deg2rad(18),
+    riser_h=0.16,                 # height at the taped mouth and on the level pickup shelf
+    mouth=(0.0, -0.07),           # centre of the tape strip
     bag_jitter=(0.006, 0.006),    # random x, y per seed
     item_size=(0.050, 0.080, 0.020),   # GUESS: small flat boxed item, x (gripped across) * y (push direction) * z
     item_friction=0.15,           # GUESS: glossy coated box on OPP film. priority=1 makes it win over the film's 0.3
     item_mass=0.04,               # GUESS. The sim gripper squeezes only ~1 N (position servo kp 40 x 25 mm), so
                                   # heavier items slip when lifted; the real gripper is stronger
-    item_pos=(0.19, -0.10),       # item start on the board in arm B's area, clear of the bag (edge at x 0.11)
+    item_pos=(0.20, -0.13),       # item start on the board in arm B's area, clear of the bag (edge at x 0.11)
     item_jitter=(0.012, 0.012, 0.15),  # x, y, yaw
-    insert_x=0.05,                # B pushes the item in along this x (bag +x half; A's hand holds the lip at x ~ 0)
-    insert_depth=0.095,           # item centre this far past the mouth (item half length 0.04 + margin)
 )
 
 
@@ -123,19 +104,21 @@ def stiffen_item(spec):
 
 
 def riser_spec(spec, S=STATION):
-    """Board: look-only boxes + one collision plane at board height that only the bag and the item touch (bit 2).
-    A plane instead of a box because IPC flex-vs-box contact is ~15x slower here; arms (bit 1) pass through it, which
-    is fine because no arm pose goes below the board top."""
+    """Inclined film support and a separate level pickup shelf (contact bit 16, item only)."""
     h = S["riser_h"]
     spec.add_material(name="work_mat", rgba=[0.20, 0.215, 0.23, 1], specular=0.18, shininess=0.3)
     spec.add_material(name="riser_side", rgba=[0.62, 0.60, 0.56, 1], specular=0.1, shininess=0.1)
-    for (x0, x1), (y0, y1) in (S["riser"], S["tongue"]):
-        c, hs = [(x0 + x1) / 2, (y0 + y1) / 2], [(x1 - x0) / 2, (y1 - y0) / 2]
-        spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, pos=[c[0], c[1], (h - 0.004) / 2],
-                                size=[hs[0], hs[1], (h - 0.004) / 2], material="riser_side", **LOOK)
-        spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, pos=[c[0], c[1], h - 0.002],
-                                size=[hs[0], hs[1], 0.002], material="work_mat", **LOOK)
-    spec.worldbody.add_geom(name="riser_plane", type=mujoco.mjtGeom.mjGEOM_PLANE, pos=[0, -0.2, h],
+    angle = S["incline"]
+    quat = [np.cos(angle / 2), np.sin(angle / 2), 0, 0]
+    c, t = np.cos(angle), np.sin(angle)
+    y = S["mouth"][1]
+    spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, quat=quat,
+                            pos=[0, y - .135*c + .006*t, h - .135*t - .006*c],
+                            size=[.125, .20, .006], material="work_mat", **LOOK)
+    spec.worldbody.add_geom(name="shelf", type=mujoco.mjtGeom.mjGEOM_BOX,
+                            pos=[*S["item_pos"], h / 2], size=[.07, .07, h / 2],
+                            material="riser_side", contype=16, conaffinity=0)
+    spec.worldbody.add_geom(name="riser_plane", type=mujoco.mjtGeom.mjGEOM_PLANE, pos=[0, y, h], quat=quat,
                             size=[0.3, 0.2, 0.01], contype=flexbag.SURFACE_BITS, conaffinity=flexbag.SURFACE_BITS,
                             friction=[0.6, 0.005, 0.0001], group=3, rgba=[0.3, 0.3, 0.3, 1])
 
@@ -145,6 +128,9 @@ class BagPackTask(Task):
     objects = ("item",)
     episode_seconds = 60.0
 
+    def add_film(self, spec, pos, incline):
+        return flexbag.add_bag(spec, pos=pos, p=dict(flexbag.BAG, incline=incline))
+
     def build(self, spec):
         S = STATION
         self.hand_film = HAND_FILM
@@ -152,7 +138,7 @@ class BagPackTask(Task):
         box_ball.apply_scene_look(spec)
         riser_spec(spec, S)
         h = S["riser_h"]
-        self.mesh = flexbag.add_bag(spec, pos=[S["mouth"][0], S["mouth"][1], h])
+        self.mesh = self.add_film(spec, [*S["mouth"], h], S["incline"])
         ix, iy, iz = S["item_size"]
         item = spec.worldbody.add_body(name="item", pos=[S["item_pos"][0], S["item_pos"][1], h + iz / 2])
         item.add_freejoint(name="item_free")
@@ -175,7 +161,8 @@ class BagPackTask(Task):
                 add_hand_film_shapes(spec, arm)        # after the pad loop: film only, not item pads
         if self.hand_film:
             stiffen_item(spec)
-        flexbag.AttachPool(spec, "bag/back_0", len(self.mesh["xs"]), "world", "glue")   # used only by GLUE_FALLBACK
+        flexbag.AttachPool(spec, "bag/back_0", len(self.mesh["xs"]), "world", "glue")   # or zip pairs
+        flexbag.AttachPool(spec, "world", self.mesh["nx"], "bag/back_0", "tape")
         return spec
 
     def make_spec(self):
@@ -189,13 +176,20 @@ class BagPackTask(Task):
         # The bag is a flex: its jitter is a shift of all its vertices (positions are body qpos of the slide joints).
         jx, jy = S["bag_jitter"]
         shift = np.array([rng.uniform(-jx, jx), rng.uniform(-jy, jy), 0.0])
+        # Follow the incline and start one film radius above it before fixing the tape.
+        shift[2] = .0016 + shift[1] * np.tan(S["incline"])
         for which in ("back", "front"):
             fid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_FLEX, f"bag/{which}")
             a, n = m.flex_vertadr[fid], m.flex_vertnum[fid]
             for b in m.flex_vertbodyid[a:a + n]:
                 q = m.jnt_qposadr[m.body_jntadr[b]]
-                d.qpos[q:q + 2] = m.qpos0[q:q + 2] + shift[:2]
+                d.qpos[q:q + 3] = m.qpos0[q:q + 3] + shift
         self.helper.mesh["pos"] = np.array([S["mouth"][0], S["mouth"][1], S["riser_h"]]) + shift
+        mujoco.mj_forward(m, d)
+        # Double-sided tape anchors only the underside of the back mouth row.
+        tape = flexbag.AttachPool.from_model(m, "tape")
+        for i in self.helper.mouth_back:
+            tape.attach(d, m.body(self.helper.vertex_body("back", i)).id, solref=[0.004, 1])
         ix, iy, iz = S["item_size"]
         jx, jy, jyaw = S["item_jitter"]
         set_free_pose(m, d, "item", [S["item_pos"][0] + rng.uniform(-jx, jx), S["item_pos"][1] + rng.uniform(-jy, jy),
@@ -223,8 +217,8 @@ class BagPackTask(Task):
 
 class BagEnv(TaskEnv):
     """TaskEnv + the film grasp assist, applied with every action (scripted policy or teleop alike):
-    gripper command closed and fingers nearly shut with film between the pads -> attach up to 2 vertices of the top
-    film layer there to the finger; command open -> let go."""
+    gripper command closed and fingers nearly shut with film between the pads -> attach the nearest film
+    vertex there to the finger; command open -> let go."""
     CLOSE_CMD, OPEN_CMD, SHUT = 0.006, 0.015, 0.012
 
     def __init__(self, task, seed=0, sensor_fx=None, fx_seed=0):
@@ -302,22 +296,24 @@ class BagEnv(TaskEnv):
             ok = (np.abs(rel[:, 0]) < win[0]) & (np.abs(rel[:, 1]) < win[1]) & (np.abs(rel[:, 2]) < win[2])
             if ok.any():
                 idx = np.where(ok)[0]
-                top = v[idx, 2].max()
-                if best is None or top > best[0] + 0.001:
-                    best = (top, which, idx[np.argsort(np.linalg.norm(v[idx] - c, axis=1))[:2]])
-        if best and not film:
-            for i in best[2]:
-                pool.attach(d, self.m.body(self.task.helper.vertex_body(best[1], i)).id)
-        elif best:
-            b7 = self.m.body(f"{arm}/link7").id
-            R7, x7 = d.xmat[b7].reshape(3, 3), d.xpos[b7]
-            for i in best[2]:
-                vb = self.m.body(self.task.helper.vertex_body(best[1], i)).id
-                # hold the vertex on the plane where the pads meet (link7 z = 0), within the finger's width and
-                # length: pinched between the pads, not left inside a finger (NOR-209)
-                rel = R7.T @ (d.xpos[vb] - x7)
-                rel = np.array([np.clip(rel[0], -0.010, 0.010), np.clip(rel[1], -0.060, 0.003), 0.0])
-                pool.attach(d, vb, offset=R7 @ rel)
+                distances = np.linalg.norm(v[idx, :2] - c[:2], axis=1)
+                nearest = np.argmin(distances)
+                # Prefer the front layer at a tie, even if the uphill flap is higher.
+                if best is None or distances[nearest] < best[0] - .003:
+                    best = (distances[nearest], which, idx[nearest])
+        if best is None:
+            return
+        _, which, i = best
+        vb = self.m.body(self.task.helper.vertex_body(which, i)).id
+        if not film:
+            pool.attach(d, vb)
+            return
+        b7 = self.m.body(f"{arm}/link7").id
+        R7, x7 = d.xmat[b7].reshape(3, 3), d.xpos[b7]
+        # Attach just outside the tip (y = 5 mm), allowing the film radius.
+        rel = R7.T @ (d.xpos[vb] - x7)
+        rel = np.array([np.clip(rel[0], -0.010, 0.010), 0.007, 0.0])
+        pool.attach(d, vb, offset=R7 @ rel)
 
 
 class YawIK(ArmIK):
@@ -366,26 +362,9 @@ class BagArm(WaypointArm):
 
 class BagPackPolicy(Policy):
     name = "scripted bag pack"
-    PINCH_Z = 0.016        # tcp above the board when pinching film: pad bottoms ~1 mm above the board
-    LIP_IN = 0.012         # pinch this far inside the lip (pads straddle the lip vertex)
-    HOLD_UP = 0.12         # lift the lip this high above the board
-    CARRY = 0.08           # item carry height above the board
-    GRASP_Z = 0.017        # tcp above the board when gripping the item: pad bottoms 2 mm above the board
-    PASS_Z = 0.040         # tcp height passing over the flap into the mouth (item 23..43 mm up, lip ~70 mm there)
-    INSERT_Z = 0.020       # tcp height above the board while pushing the item in (item bottom ~6 mm up: it slides
-                           # over the back panel instead of dragging it)
-    TAUT = 0.03            # press this far past the folded flap length (pulls it flat)
-    PRESS_Z = 0.010        # tcp above the board when pressing the folded flap (pads on the film)
-    # The values above are the fast mode's (hand_film off): there the fingertips (TIP = 20 mm below the tcp, 5 mm past
-    # the pads) end up 3-10 mm inside the board, through the film. With hand_film on they are replaced by FILM_Z:
-    # fingertips on the film.
-    FILM_Z = dict(
-        PINCH_Z=0.023,     # fingertips 3 mm up: on the film at the lip
-        GRASP_Z=0.021,     # fingertips 1 mm above the board
-        PASS_Z=0.044,      # same item height as the fast mode (it is gripped 4 mm lower on the item)
-        INSERT_Z=0.025,    # item bottom ~4 mm up, fingertips 5 mm up, over the back panel
-        PRESS_Z=0.027,     # fingertips on the three film layers (top ~8.5 mm up), 1.5 mm into them
-    )
+    GRASP_Z = 0.021        # tcp above the pickup shelf
+    CARRY = 0.08
+    PRESS_Z = 0.035        # tcp above inclined board at flap press
 
     def __init__(self, task):
         self.task = task
@@ -393,9 +372,6 @@ class BagPackPolicy(Policy):
 
     def reset(self, model, data):
         self.m = model
-        if getattr(self.task, "hand_film", False):
-            for k, v in self.FILM_Z.items():
-                setattr(self, k, v)
         self.arms = {}
         for arm in ARMS:
             ik = YawIK(model, arm)
@@ -415,12 +391,11 @@ class BagPackPolicy(Policy):
 
     # ---- plans
     def _lip_plan(self, obs):
-        h = STATION["riser_h"]
         lip = np.array(obs["task"]["lip"])
         v = lip[np.argmin(np.abs(lip[:, 0] - obs["task"]["bag_pos"][0]))]      # middle of the lip
-        pinch = np.array([v[0], v[1] - self.LIP_IN / 2, h + self.PINCH_Z])
-        hold = np.array([v[0] - 0.02, v[1], h + self.HOLD_UP])            # lean toward A, clear of B
-        return [("grip", GRIP_OPEN, "A: open"),
+        self.pinch = pinch = v + [0, 0, .026]
+        hold = v + [-.024, -.065, .085]
+        return [("grip", .017, "A: open"),
                 ("move", pinch + [0, 0, 0.08], "A: above lip"),
                 ("move", pinch, "A: down to lip", 0.08),
                 ("grip", GRIP_CLOSED, "A: pinch lip"),
@@ -432,15 +407,10 @@ class BagPackPolicy(Policy):
                 ("call", lambda o: self._flap_plan(o, "a"), "A: flap plan")]
 
     def _lip_release(self, hold):
-        """Let go of the lip. Fast mode: open where it is (the lip drops 12 cm). hand_film: the film now hangs on the
-        fingers, and a lip dropped from there lands crumpled (and a crumpled film makes every later step ~10x slower to
-        solve), so A first lowers it to the board, opens, and rises slowly."""
-        if not getattr(self.task, "hand_film", False):
-            return [("grip", GRIP_OPEN, "A: let go of lip"),
-                    ("move", hold + [0, 0, 0.04], "A: up")]
-        low = np.array([hold[0], hold[1], STATION["riser_h"] + self.PINCH_Z + 0.008])
+        """Lower the lip before opening so the front panel settles without bunching."""
+        low = self.pinch + [0, 0, .006]
         return [("move", low, "A: lower lip", 0.06),
-                ("grip", GRIP_OPEN, "A: let go of lip"),
+                ("grip", .017, "A: let go of lip"),
                 ("move", low + [0, 0, 0.05], "A: up", 0.03),
                 ("move", hold + [0, 0, 0.04], "A: up")]
 
@@ -457,34 +427,14 @@ class BagPackPolicy(Policy):
                 ("call", self._insert_plan, "B: plan insert")]
 
     def _insert_plan(self, obs):
-        """Planned once the mouth is open, from where the lip is now: lifting it slides the bag toward the arms."""
-        S, h = STATION, STATION["riser_h"]
-        lip = np.array(obs["task"]["lip"])
-        mouth_y = float(np.median(lip[:, 1]))
-        x = float(np.median(lip[:, 0])) + S["insert_x"]
-        half = S["item_size"][1] / 2
-        tcp = self.arms["b"].cur
-        # Stay high until the whole item is outside the mouth (a low path sweeps the item over the bag), come down
-        # over the flap without touching it, then go in under the lifted lip and drop to sliding height.
-        near = np.abs(lip[:, 0] - x) < S["item_size"][0] / 2 + 0.03
-        lip_out = float(lip[near, 1].max() if near.any() else lip[:, 1].max())    # lip bulges toward the arms
-        over = np.array([x, max(mouth_y, lip_out) + half + 0.03, h + self.PASS_Z])
-        mouth = np.array([x, mouth_y - 0.035, h + self.INSERT_Z])
-        inside = np.array([x, mouth_y - S["insert_depth"], h + self.INSERT_Z])
-        # Across to the lane first, high over the bag (car B's front is at y > 0 for |x| > 0.12, so moving toward
-        # +y out at the item's x would hit it), then out toward the arms past the mouth.
-        # Crossing the lifted lip on the way out: item bottom (17 mm below the tcp) at least 25 mm over the lip there.
-        cross_z = max(h + self.CARRY, float(lip[near, 2].max() if near.any() else lip[:, 2].max()) + 0.042)
-        return [("move", [over[0], tcp[1], cross_z], "B: to lane"),
-                ("move", [over[0], over[1], cross_z], "B: to mouth"),
-                ("move", over, "B: down at mouth", 0.08),
-                ("move", mouth, "B: into mouth", 0.05),
-                ("move", inside, "B: push item in", 0.06),
-                ("grip", GRIP_OPEN, "B: release item"),
-                ("wait", 0.3, "B: release item"),
-                ("move", inside + [0, 0, 0.03], "B: lift fingers", 0.05),
-                ("move", [x, mouth_y - 0.02, h + 0.07], "B: back out", 0.08),
-                ("move", over + [0, 0, 0.04], "B: back out", 0.08),
+        """Release above the taped mouth. Gravity carries the box down the incline."""
+        pos = np.array(obs["task"]["bag_pos"])
+        drop = pos + [.009, .033, .115]
+        return [("move", drop + [.10, -.05, 0], "B: approach"),
+                ("move", drop, "B: above mouth"),
+                ("wait", .3, "B: settle"),
+                ("grip", GRIP_OPEN, "B: drop item"),
+                ("move", drop + [.09, 0, .035], "B: clear mouth"),
                 self._flag("item_in"),
                 self._wait("a_clear"),
                 ("call", lambda o: self._flap_plan(o, "b"), "B: flap plan")]
@@ -496,15 +446,14 @@ class BagPackPolicy(Policy):
         return []
 
     def _flap_plan(self, obs, arm):
-        h = STATION["riser_h"]
         tip = np.array(obs["task"]["flap_tip"])
-        lip = np.array(obs["task"]["lip"])             # fold line = the mouth as it is now (the bag slides when the
-        y_m, x_c = float(np.median(lip[:, 1])), float(np.median(lip[:, 0]))   # lip is lifted), not its rest pose
+        lip = np.array(obs["task"]["lip"])
+        y_m, x_c = float(np.median(lip[:, 1])), float(np.median(lip[:, 0]))
         want = x_c + (-0.073 if arm == "a" else 0.073)
         v = tip[np.argmin(np.abs(tip[:, 0] - want))]
         R = max(0.025, float(v[1]) - y_m)              # fold radius = flap length as it lies
         L = arm.upper()
-        grab = np.array([v[0], v[1], h + self.PINCH_Z])
+        grab = v + [0, 0, .026]
         steps = [("grip", GRIP_OPEN, f"{L}: open"),
                  ("call", lambda o: self._yaw(arm, [0.0, 1.0, 0.0]), f"{L}: turn wrist"),
                  ("move", grab + [0, 0, 0.06], f"{L}: above flap corner"),
@@ -513,11 +462,13 @@ class BagPackPolicy(Policy):
                  self._flag(f"flap_{arm}"),
                  self._wait("flap_a", "flap_b")]
         for th in np.linspace(0, np.pi, 10)[1:]:      # fold arc about the mouth line, both arms in step
-            steps.append(("move", [v[0], y_m + R * np.cos(th), h + self.PINCH_Z + R * np.sin(th)],
+            angle = STATION["incline"]
+            z = grab[2] + R * (np.sin(th + angle) - np.sin(angle))
+            steps.append(("move", [v[0], y_m + R * np.cos(th), z],
                           f"{L}: fold flap", 0.08))
         # Press a little past the fold point, pulling the flap taut over the front panel: a shell this coarse lies
         # flat only under tension (and a hand smooths the tape strip the same way).
-        press = np.array([v[0], y_m - R - self.TAUT, h + self.PRESS_Z])
+        press = np.array([v[0], y_m - R - .008, obs["task"]["bag_pos"][2] - R * np.tan(STATION["incline"]) + self.PRESS_Z])
         steps += [("move", press, f"{L}: press flap", 0.03),
                   ("wait", 0.6, f"{L}: press flap"),
                   self._flag(f"pressed_{arm}"),
@@ -546,7 +497,7 @@ class BagPackPolicy(Policy):
 TASK = BagPackTask()
 
 
-STILLS = ((0.6, "start"), (12.5, "item going in"), (23.5, "flap pressed"), (28.5, "done"))
+STILLS = ((0.6, "start"), (8.6, "drop"), (19.0, "flap press"), (25.0, "done"))
 
 
 def stills(env, seed, out=None):
@@ -594,8 +545,8 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("-v", action="store_true")
     ap.add_argument("--no-glue", action="store_true", help="no flap weld fallback: IPC adhesion only")
-    ap.add_argument("--hand-film", choices=["on", "off"], help="EXPERIMENTAL: hand touches the film (on) or passes "
-                    "through it (off: fast mode). Default from PIPER_HAND_FILM, else on")
+    ap.add_argument("--hand-film", choices=["on", "off"], help="hand touches the film (on) or passes "
+                    "through it (off: ablation). Default from PIPER_HAND_FILM, else on")
     a = ap.parse_args()
     global GLUE_FALLBACK, HAND_FILM
     GLUE_FALLBACK = not a.no_glue
@@ -617,7 +568,10 @@ def main():
             results.append(r)
             print(json.dumps(r), flush=True)
         n = sum(r["success"] for r in results)
-        summary = {"task": TASK.name, "episodes": len(results), "success_rate": n / len(results), "results": results}
+        summary = {"task": TASK.name, "episodes": len(results), "success_rate": n / len(results),
+                   "hand_film": TASK.hand_film, "glue_fallback": GLUE_FALLBACK,
+                   "item_inside": sum(r["item_inside"] for r in results),
+                   "flap_closed": sum(r["flap_closed"] for r in results), "results": results}
         if a.out:
             pathlib.Path(a.out).write_text(json.dumps(summary, indent=1))
         print(f"bag_pack: success {n}/{len(results)} = {n / len(results):.0%}")

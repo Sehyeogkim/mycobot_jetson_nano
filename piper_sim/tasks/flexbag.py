@@ -92,6 +92,11 @@ def add_bag(spec, pos, yaw=0.0, p=BAG, prefix="bag/"):
     """Add the bag to `spec` (needs integrator discrete, set here). pos = mouth-centre on the floor, world frame.
     Returns the mesh dict (with body-name helpers) for BagHelper."""
     mesh = bag_mesh(p)
+    angle = p.get("incline", 0.0)
+    ca, sa = np.cos(angle), np.sin(angle)
+    mesh["tilt"] = np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])
+    for key in ("front_pts", "back_pts"):
+        mesh[key] = mesh[key] @ mesh["tilt"].T
     # Flex elasticity in MuJoCo 4.2 needs the discrete integrator (implicitfast refuses it). The PIPER arms track the
     # same under discrete (README: 40 s scripted run, joint trajectories differ by 0.015 deg on average).
     # CG + tolerance 1e-6: ~1.6x faster than Newton here, flex stays converged.
@@ -135,7 +140,7 @@ class BagHelper:
         self.flap_tip = [(ny - 1 + nf) * nx + i for i in range(nx)]
         self.flap_all = [(ny - 1 + k) * nx + i for k in range(1, nf + 1) for i in range(nx)]
         c, s = np.cos(mesh["yaw"]), np.sin(mesh["yaw"])
-        self.R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])           # bag frame -> world
+        self.R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) @ mesh["tilt"]
 
     def verts(self, data, which):
         f = self.fid[which]

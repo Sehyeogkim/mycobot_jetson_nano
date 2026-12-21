@@ -311,11 +311,9 @@
     <geom size="4 0.003 0.0004" pos="0 3.46 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1" density="0"/>
     <geom size="4 0.003 0.0004" pos="0 4.325 0.0004" type="box" contype="0" conaffinity="0" group="1" rgba="0.35 0.33 0.3 1" density="0"/>
     <geom size="0.3 0.3 0.01" pos="0.6 0.5 3.29" type="box" contype="0" conaffinity="0" group="1" density="0" material="lamp"/>
-    <geom size="0.3 0.2 0.048" pos="0 -0.2 0.048" type="box" contype="0" conaffinity="0" group="1" density="0" material="riser_side"/>
-    <geom size="0.3 0.2 0.002" pos="0 -0.2 0.098" type="box" contype="0" conaffinity="0" group="1" density="0" material="work_mat"/>
-    <geom size="0.115 0.03 0.048" pos="0 0.03 0.048" type="box" contype="0" conaffinity="0" group="1" density="0" material="riser_side"/>
-    <geom size="0.115 0.03 0.002" pos="0 0.03 0.098" type="box" contype="0" conaffinity="0" group="1" density="0" material="work_mat"/>
-    <geom name="riser_plane" size="0.3 0.2 0.01" pos="0 -0.2 0.1" type="plane" contype="2" conaffinity="2" group="3" friction="0.6" rgba="0.3 0.3 0.3 1"/>
+    <geom size="0.125 0.2 0.006" pos="0 -0.196539 0.112576" quat="0.987688 0.156434 0 0" type="box" contype="0" conaffinity="0" group="1" density="0" material="work_mat"/>
+    <geom name="shelf" size="0.07 0.07 0.08" pos="0.2 -0.13 0.08" type="box" contype="16" conaffinity="0" material="riser_side"/>
+    <geom name="riser_plane" size="0.3 0.2 0.01" pos="0 -0.07 0.16" quat="0.987688 0.156434 0 0" type="plane" contype="2" conaffinity="2" group="3" friction="0.6" rgba="0.3 0.3 0.3 1"/>
     <camera name="cam3" quat="0 0 0.199368 0.979925" pos="0 0.1 1" fovy="42"/>
     <camera name="top" pos="0 -0.05 3"/>
     <camera name="overview" target="world" pos="1.5 -1.9 1.4" mode="targetbody"/>
@@ -443,6 +441,8 @@
                     <joint name="a/joint6" range="-3.14 3.14"/>
                     <geom class="a/visual" pos="4.87891e-18 2.63107e-18 -2.35922e-16" quat="0.707105 0 0 0.707108" material="a/gray_mat" mesh="a/link6"/>
                     <geom class="a/collision" size="0.0264136 0.0296273" pos="-0.000316499 -5.15037e-08 0.0332864" quat="0.00759712 -0.00727331 0.707074 0.707062"/>
+                    <geom name="a/link6_film_plate" size="0.0353 0.0728 0.0135" pos="-0.0048 0 0.0535" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                    <geom name="a/link6_film_body" size="0.0287 0.0335" pos="0 0 0.0335" type="cylinder" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
                     <site name="a/tcp" size="0.008" pos="0 0 0.12" group="1" rgba="0 0.6 1 1"/>
                     <camera name="a/wrist" quat="-0.16246 -0.688191 0.688191 0.16246" pos="-0.09 0 0.04" fovy="80"/>
                     <body name="a/link7" pos="0 0 0.13503" quat="1.89468e-08 1.89469e-08 0.707108 0.707105" gravcomp="1">
@@ -451,6 +451,9 @@
                       <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link7"/>
                       <geom name="a/link7_pad0" class="a/collision" size="0.012 0.015 0.0025" pos="0 -0.015 -0.0025" type="box" contype="4" conaffinity="4" rgba="1 0 0 0.2"/>
                       <geom name="a/link7_pad1" class="a/collision" size="0.015 0.015 0.0025" pos="0 -0.045 -0.0025" type="box" contype="4" conaffinity="4" rgba="0 0 1 0.2"/>
+                      <geom name="a/link7_film0" size="0.028 0.0108 0.0113" pos="0 -0.0608 -0.0132" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="a/link7_film1" size="0.0205 0.0125 0.0085" pos="0 -0.0375 -0.01" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="a/link7_film2" size="0.015 0.015 0.0043" pos="0 -0.01 -0.0058" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
                     </body>
                     <body name="a/link8" pos="0 0 0.13503" quat="1.89468e-08 -1.89469e-08 -0.707108 0.707105" gravcomp="1">
                       <inertial pos="0.000277817 0.0467674 -0.0092103" quat="0.553273 0.439968 -0.46134 0.536174" mass="0.0264822" diaginertia="0.001 0.001 0.001"/>
@@ -458,6 +461,9 @@
                       <geom class="a/visual" quat="1 0 0 0" material="a/gray_mat" mesh="a/link8"/>
                       <geom name="a/link8_pad0" class="a/collision" size="0.012 0.015 0.0025" pos="0 0.015 -0.0025" type="box" contype="4" conaffinity="4" rgba="1 0 0 0.2"/>
                       <geom name="a/link8_pad1" class="a/collision" size="0.015 0.015 0.0025" pos="0 0.045 -0.0025" type="box" contype="4" conaffinity="4" rgba="0 0 1 0.2"/>
+                      <geom name="a/link8_film0" size="0.028 0.0108 0.0113" pos="0 0.0608 -0.0132" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="a/link8_film1" size="0.0205 0.0125 0.0085" pos="0 0.0375 -0.01" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="a/link8_film2" size="0.015 0.015 0.0043" pos="0 0.01 -0.0058" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
                     </body>
                   </body>
                 </body>
@@ -584,6 +590,8 @@
                     <joint name="b/joint6" range="-3.14 3.14"/>
                     <geom class="b/visual" pos="4.87891e-18 2.63107e-18 -2.35922e-16" quat="0.707105 0 0 0.707108" material="b/gray_mat" mesh="b/link6"/>
                     <geom class="b/collision" size="0.0264136 0.0296273" pos="-0.000316499 -5.15037e-08 0.0332864" quat="0.00759712 -0.00727331 0.707074 0.707062"/>
+                    <geom name="b/link6_film_plate" size="0.0353 0.0728 0.0135" pos="-0.0048 0 0.0535" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                    <geom name="b/link6_film_body" size="0.0287 0.0335" pos="0 0 0.0335" type="cylinder" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
                     <site name="b/tcp" size="0.008" pos="0 0 0.12" group="1" rgba="0 0.6 1 1"/>
                     <camera name="b/wrist" quat="-0.16246 -0.688191 0.688191 0.16246" pos="-0.09 0 0.04" fovy="80"/>
                     <body name="b/link7" pos="0 0 0.13503" quat="1.89468e-08 1.89469e-08 0.707108 0.707105" gravcomp="1">
@@ -592,6 +600,9 @@
                       <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link7"/>
                       <geom name="b/link7_pad0" class="b/collision" size="0.012 0.015 0.0025" pos="0 -0.015 -0.0025" type="box" contype="4" conaffinity="4" rgba="1 0 0 0.2"/>
                       <geom name="b/link7_pad1" class="b/collision" size="0.015 0.015 0.0025" pos="0 -0.045 -0.0025" type="box" contype="4" conaffinity="4" rgba="0 0 1 0.2"/>
+                      <geom name="b/link7_film0" size="0.028 0.0108 0.0113" pos="0 -0.0608 -0.0132" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="b/link7_film1" size="0.0205 0.0125 0.0085" pos="0 -0.0375 -0.01" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="b/link7_film2" size="0.015 0.015 0.0043" pos="0 -0.01 -0.0058" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
                     </body>
                     <body name="b/link8" pos="0 0 0.13503" quat="1.89468e-08 -1.89469e-08 -0.707108 0.707105" gravcomp="1">
                       <inertial pos="0.000277817 0.0467674 -0.0092103" quat="0.553273 0.439968 -0.46134 0.536174" mass="0.0264822" diaginertia="0.001 0.001 0.001"/>
@@ -599,6 +610,9 @@
                       <geom class="b/visual" quat="1 0 0 0" material="b/gray_mat" mesh="b/link8"/>
                       <geom name="b/link8_pad0" class="b/collision" size="0.012 0.015 0.0025" pos="0 0.015 -0.0025" type="box" contype="4" conaffinity="4" rgba="1 0 0 0.2"/>
                       <geom name="b/link8_pad1" class="b/collision" size="0.015 0.015 0.0025" pos="0 0.045 -0.0025" type="box" contype="4" conaffinity="4" rgba="0 0 1 0.2"/>
+                      <geom name="b/link8_film0" size="0.028 0.0108 0.0113" pos="0 0.0608 -0.0132" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="b/link8_film1" size="0.0205 0.0125 0.0085" pos="0 0.0375 -0.01" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
+                      <geom name="b/link8_film2" size="0.015 0.015 0.0043" pos="0 0.01 -0.0058" type="box" contype="8" conaffinity="0" group="3" priority="2" friction="0.2" solref="0.004" solimp="0.95 0.99" rgba="0.2 0.8 1 0.4" density="0"/>
                     </body>
                   </body>
                 </body>
@@ -608,296 +622,296 @@
         </body>
       </body>
     </frame>
-    <frame pos="0 -0.07 0.1">
-      <body name="bag/back_0" pos="-0.1 -0.25 0">
+    <frame pos="0 -0.07 0.16">
+      <body name="bag/back_0" pos="-0.1 -0.23776 -0.07725">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_1" pos="-0.06667 -0.25 0">
+      <body name="bag/back_1" pos="-0.06667 -0.23776 -0.07725">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_2" pos="-0.03333 -0.25 0">
+      <body name="bag/back_2" pos="-0.03333 -0.23776 -0.07725">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_3" pos="0 -0.25 0">
+      <body name="bag/back_3" pos="0 -0.23776 -0.07725">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_4" pos="0.03333 -0.25 0">
+      <body name="bag/back_4" pos="0.03333 -0.23776 -0.07725">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_5" pos="0.06667 -0.25 0">
+      <body name="bag/back_5" pos="0.06667 -0.23776 -0.07725">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_6" pos="0.1 -0.25 0">
+      <body name="bag/back_6" pos="0.1 -0.23776 -0.07725">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_7" pos="-0.1 -0.21429 0">
+      <body name="bag/back_7" pos="-0.1 -0.2038 -0.06622">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_8" pos="-0.06667 -0.21429 0">
+      <body name="bag/back_8" pos="-0.06667 -0.2038 -0.06622">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_9" pos="-0.03333 -0.21429 0">
+      <body name="bag/back_9" pos="-0.03333 -0.2038 -0.06622">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_10" pos="0 -0.21429 0">
+      <body name="bag/back_10" pos="0 -0.2038 -0.06622">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_11" pos="0.03333 -0.21429 0">
+      <body name="bag/back_11" pos="0.03333 -0.2038 -0.06622">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_12" pos="0.06667 -0.21429 0">
+      <body name="bag/back_12" pos="0.06667 -0.2038 -0.06622">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_13" pos="0.1 -0.21429 0">
+      <body name="bag/back_13" pos="0.1 -0.2038 -0.06622">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_14" pos="-0.1 -0.17857 0">
+      <body name="bag/back_14" pos="-0.1 -0.16983 -0.05518">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_15" pos="-0.06667 -0.17857 0">
+      <body name="bag/back_15" pos="-0.06667 -0.16983 -0.05518">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_16" pos="-0.03333 -0.17857 0">
+      <body name="bag/back_16" pos="-0.03333 -0.16983 -0.05518">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_17" pos="0 -0.17857 0">
+      <body name="bag/back_17" pos="0 -0.16983 -0.05518">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_18" pos="0.03333 -0.17857 0">
+      <body name="bag/back_18" pos="0.03333 -0.16983 -0.05518">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_19" pos="0.06667 -0.17857 0">
+      <body name="bag/back_19" pos="0.06667 -0.16983 -0.05518">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_20" pos="0.1 -0.17857 0">
+      <body name="bag/back_20" pos="0.1 -0.16983 -0.05518">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_21" pos="-0.1 -0.14286 0">
+      <body name="bag/back_21" pos="-0.1 -0.13587 -0.04415">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_22" pos="-0.06667 -0.14286 0">
+      <body name="bag/back_22" pos="-0.06667 -0.13587 -0.04415">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_23" pos="-0.03333 -0.14286 0">
+      <body name="bag/back_23" pos="-0.03333 -0.13587 -0.04415">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_24" pos="0 -0.14286 0">
+      <body name="bag/back_24" pos="0 -0.13587 -0.04415">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_25" pos="0.03333 -0.14286 0">
+      <body name="bag/back_25" pos="0.03333 -0.13587 -0.04415">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_26" pos="0.06667 -0.14286 0">
+      <body name="bag/back_26" pos="0.06667 -0.13587 -0.04415">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_27" pos="0.1 -0.14286 0">
+      <body name="bag/back_27" pos="0.1 -0.13587 -0.04415">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_28" pos="-0.1 -0.10714 0">
+      <body name="bag/back_28" pos="-0.1 -0.1019 -0.03311">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_29" pos="-0.06667 -0.10714 0">
+      <body name="bag/back_29" pos="-0.06667 -0.1019 -0.03311">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_30" pos="-0.03333 -0.10714 0">
+      <body name="bag/back_30" pos="-0.03333 -0.1019 -0.03311">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_31" pos="0 -0.10714 0">
+      <body name="bag/back_31" pos="0 -0.1019 -0.03311">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_32" pos="0.03333 -0.10714 0">
+      <body name="bag/back_32" pos="0.03333 -0.1019 -0.03311">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_33" pos="0.06667 -0.10714 0">
+      <body name="bag/back_33" pos="0.06667 -0.1019 -0.03311">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_34" pos="0.1 -0.10714 0">
+      <body name="bag/back_34" pos="0.1 -0.1019 -0.03311">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_35" pos="-0.1 -0.07143 0">
+      <body name="bag/back_35" pos="-0.1 -0.06793 -0.02207">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_36" pos="-0.06667 -0.07143 0">
+      <body name="bag/back_36" pos="-0.06667 -0.06793 -0.02207">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_37" pos="-0.03333 -0.07143 0">
+      <body name="bag/back_37" pos="-0.03333 -0.06793 -0.02207">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_38" pos="0 -0.07143 0">
+      <body name="bag/back_38" pos="0 -0.06793 -0.02207">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_39" pos="0.03333 -0.07143 0">
+      <body name="bag/back_39" pos="0.03333 -0.06793 -0.02207">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_40" pos="0.06667 -0.07143 0">
+      <body name="bag/back_40" pos="0.06667 -0.06793 -0.02207">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_41" pos="0.1 -0.07143 0">
+      <body name="bag/back_41" pos="0.1 -0.06793 -0.02207">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_42" pos="-0.1 -0.03571 0">
+      <body name="bag/back_42" pos="-0.1 -0.03397 -0.01104">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_43" pos="-0.06667 -0.03571 0">
+      <body name="bag/back_43" pos="-0.06667 -0.03397 -0.01104">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_44" pos="-0.03333 -0.03571 0">
+      <body name="bag/back_44" pos="-0.03333 -0.03397 -0.01104">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_45" pos="0 -0.03571 0">
+      <body name="bag/back_45" pos="0 -0.03397 -0.01104">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_46" pos="0.03333 -0.03571 0">
+      <body name="bag/back_46" pos="0.03333 -0.03397 -0.01104">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_47" pos="0.06667 -0.03571 0">
+      <body name="bag/back_47" pos="0.06667 -0.03397 -0.01104">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_48" pos="0.1 -0.03571 0">
+      <body name="bag/back_48" pos="0.1 -0.03397 -0.01104">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
@@ -945,399 +959,399 @@
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_56" pos="-0.1 0.012 0">
+      <body name="bag/back_56" pos="-0.1 0.01141 0.00371">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_57" pos="-0.06667 0.012 0">
+      <body name="bag/back_57" pos="-0.06667 0.01141 0.00371">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_58" pos="-0.03333 0.012 0">
+      <body name="bag/back_58" pos="-0.03333 0.01141 0.00371">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_59" pos="0 0.012 0">
+      <body name="bag/back_59" pos="0 0.01141 0.00371">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_60" pos="0.03333 0.012 0">
+      <body name="bag/back_60" pos="0.03333 0.01141 0.00371">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_61" pos="0.06667 0.012 0">
+      <body name="bag/back_61" pos="0.06667 0.01141 0.00371">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/back_62" pos="0.1 0.012 0">
+      <body name="bag/back_62" pos="0.1 0.01141 0.00371">
         <inertial pos="0 0 0" mass="0.000243683" diaginertia="4.06138e-09 4.06138e-09 4.06138e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_0" pos="-0.1 -0.25 0.0035">
+      <body name="bag/front_0" pos="-0.1 -0.23885 -0.07393">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_1" pos="-0.06667 -0.25 0.0035">
+      <body name="bag/front_1" pos="-0.06667 -0.23885 -0.07393">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_2" pos="-0.03333 -0.25 0.0035">
+      <body name="bag/front_2" pos="-0.03333 -0.23885 -0.07393">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_3" pos="0 -0.25 0.0035">
+      <body name="bag/front_3" pos="0 -0.23885 -0.07393">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_4" pos="0.03333 -0.25 0.0035">
+      <body name="bag/front_4" pos="0.03333 -0.23885 -0.07393">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_5" pos="0.06667 -0.25 0.0035">
+      <body name="bag/front_5" pos="0.06667 -0.23885 -0.07393">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_6" pos="0.1 -0.25 0.0035">
+      <body name="bag/front_6" pos="0.1 -0.23885 -0.07393">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_7" pos="-0.1 -0.21429 0.0035">
+      <body name="bag/front_7" pos="-0.1 -0.20488 -0.06289">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_8" pos="-0.06667 -0.21429 0.0035">
+      <body name="bag/front_8" pos="-0.06667 -0.20488 -0.06289">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_9" pos="-0.03333 -0.21429 0.0035">
+      <body name="bag/front_9" pos="-0.03333 -0.20488 -0.06289">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_10" pos="0 -0.21429 0.0035">
+      <body name="bag/front_10" pos="0 -0.20488 -0.06289">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_11" pos="0.03333 -0.21429 0.0035">
+      <body name="bag/front_11" pos="0.03333 -0.20488 -0.06289">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_12" pos="0.06667 -0.21429 0.0035">
+      <body name="bag/front_12" pos="0.06667 -0.20488 -0.06289">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_13" pos="0.1 -0.21429 0.0035">
+      <body name="bag/front_13" pos="0.1 -0.20488 -0.06289">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_14" pos="-0.1 -0.17857 0.0035">
+      <body name="bag/front_14" pos="-0.1 -0.17091 -0.05185">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_15" pos="-0.06667 -0.17857 0.0035">
+      <body name="bag/front_15" pos="-0.06667 -0.17091 -0.05185">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_16" pos="-0.03333 -0.17857 0.0035">
+      <body name="bag/front_16" pos="-0.03333 -0.17091 -0.05185">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_17" pos="0 -0.17857 0.0035">
+      <body name="bag/front_17" pos="0 -0.17091 -0.05185">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_18" pos="0.03333 -0.17857 0.0035">
+      <body name="bag/front_18" pos="0.03333 -0.17091 -0.05185">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_19" pos="0.06667 -0.17857 0.0035">
+      <body name="bag/front_19" pos="0.06667 -0.17091 -0.05185">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_20" pos="0.1 -0.17857 0.0035">
+      <body name="bag/front_20" pos="0.1 -0.17091 -0.05185">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_21" pos="-0.1 -0.14286 0.0035">
+      <body name="bag/front_21" pos="-0.1 -0.13695 -0.04082">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_22" pos="-0.06667 -0.14286 0.0035">
+      <body name="bag/front_22" pos="-0.06667 -0.13695 -0.04082">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_23" pos="-0.03333 -0.14286 0.0035">
+      <body name="bag/front_23" pos="-0.03333 -0.13695 -0.04082">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_24" pos="0 -0.14286 0.0035">
+      <body name="bag/front_24" pos="0 -0.13695 -0.04082">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_25" pos="0.03333 -0.14286 0.0035">
+      <body name="bag/front_25" pos="0.03333 -0.13695 -0.04082">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_26" pos="0.06667 -0.14286 0.0035">
+      <body name="bag/front_26" pos="0.06667 -0.13695 -0.04082">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_27" pos="0.1 -0.14286 0.0035">
+      <body name="bag/front_27" pos="0.1 -0.13695 -0.04082">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_28" pos="-0.1 -0.10714 0.0035">
+      <body name="bag/front_28" pos="-0.1 -0.10298 -0.02978">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_29" pos="-0.06667 -0.10714 0.0035">
+      <body name="bag/front_29" pos="-0.06667 -0.10298 -0.02978">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_30" pos="-0.03333 -0.10714 0.0035">
+      <body name="bag/front_30" pos="-0.03333 -0.10298 -0.02978">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_31" pos="0 -0.10714 0.0035">
+      <body name="bag/front_31" pos="0 -0.10298 -0.02978">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_32" pos="0.03333 -0.10714 0.0035">
+      <body name="bag/front_32" pos="0.03333 -0.10298 -0.02978">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_33" pos="0.06667 -0.10714 0.0035">
+      <body name="bag/front_33" pos="0.06667 -0.10298 -0.02978">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_34" pos="0.1 -0.10714 0.0035">
+      <body name="bag/front_34" pos="0.1 -0.10298 -0.02978">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_35" pos="-0.1 -0.07143 0.0035">
+      <body name="bag/front_35" pos="-0.1 -0.06901 -0.01874">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_36" pos="-0.06667 -0.07143 0.0035">
+      <body name="bag/front_36" pos="-0.06667 -0.06901 -0.01874">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_37" pos="-0.03333 -0.07143 0.0035">
+      <body name="bag/front_37" pos="-0.03333 -0.06901 -0.01874">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_38" pos="0 -0.07143 0.0035">
+      <body name="bag/front_38" pos="0 -0.06901 -0.01874">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_39" pos="0.03333 -0.07143 0.0035">
+      <body name="bag/front_39" pos="0.03333 -0.06901 -0.01874">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_40" pos="0.06667 -0.07143 0.0035">
+      <body name="bag/front_40" pos="0.06667 -0.06901 -0.01874">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_41" pos="0.1 -0.07143 0.0035">
+      <body name="bag/front_41" pos="0.1 -0.06901 -0.01874">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_42" pos="-0.1 -0.03571 0.0035">
+      <body name="bag/front_42" pos="-0.1 -0.03505 -0.00771">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_43" pos="-0.06667 -0.03571 0.0035">
+      <body name="bag/front_43" pos="-0.06667 -0.03505 -0.00771">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_44" pos="-0.03333 -0.03571 0.0035">
+      <body name="bag/front_44" pos="-0.03333 -0.03505 -0.00771">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_45" pos="0 -0.03571 0.0035">
+      <body name="bag/front_45" pos="0 -0.03505 -0.00771">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_46" pos="0.03333 -0.03571 0.0035">
+      <body name="bag/front_46" pos="0.03333 -0.03505 -0.00771">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_47" pos="0.06667 -0.03571 0.0035">
+      <body name="bag/front_47" pos="0.06667 -0.03505 -0.00771">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_48" pos="0.1 -0.03571 0.0035">
+      <body name="bag/front_48" pos="0.1 -0.03505 -0.00771">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_49" pos="-0.1 0 0.0035">
+      <body name="bag/front_49" pos="-0.1 -0.00108 0.00333">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_50" pos="-0.06667 0 0.0035">
+      <body name="bag/front_50" pos="-0.06667 -0.00108 0.00333">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_51" pos="-0.03333 0 0.0035">
+      <body name="bag/front_51" pos="-0.03333 -0.00108 0.00333">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_52" pos="0 0 0.0035">
+      <body name="bag/front_52" pos="0 -0.00108 0.00333">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_53" pos="0.03333 0 0.0035">
+      <body name="bag/front_53" pos="0.03333 -0.00108 0.00333">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_54" pos="0.06667 0 0.0035">
+      <body name="bag/front_54" pos="0.06667 -0.00108 0.00333">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
-      <body name="bag/front_55" pos="0.1 0 0.0035">
+      <body name="bag/front_55" pos="0.1 -0.00108 0.00333">
         <inertial pos="0 0 0" mass="0.000261571" diaginertia="4.35952e-09 4.35952e-09 4.35952e-09"/>
         <joint type="slide" axis="1 0 0"/>
         <joint type="slide" axis="0 1 0"/>
         <joint type="slide"/>
       </body>
     </frame>
-    <body name="item" pos="0.19 -0.1 0.11">
+    <body name="item" pos="0.2 -0.13 0.17">
       <joint name="item_free" type="free"/>
-      <geom name="item_box" size="0.025 0.04 0.01" type="box" contype="7" conaffinity="7" condim="4" priority="1" friction="0.15 0.02 0.001" mass="0.04" material="kraft"/>
+      <geom name="item_box" size="0.025 0.04 0.01" type="box" contype="23" conaffinity="23" condim="4" priority="1" friction="0.15 0.02 0.001" solref="0.004" solimp="0.95 0.99" mass="0.04" material="kraft"/>
       <geom size="0.0253 0.012 0.0103" type="box" contype="0" conaffinity="0" group="1" density="0" material="tape"/>
     </body>
   </worldbody>
 
   <deformable>
     <flex name="bag/back" radius="0.0015" material="bag/bag_film" body="bag/back_0 bag/back_1 bag/back_2 bag/back_3 bag/back_4 bag/back_5 bag/back_6 bag/back_7 bag/back_8 bag/back_9 bag/back_10 bag/back_11 bag/back_12 bag/back_13 bag/back_14 bag/back_15 bag/back_16 bag/back_17 bag/back_18 bag/back_19 bag/back_20 bag/back_21 bag/back_22 bag/back_23 bag/back_24 bag/back_25 bag/back_26 bag/back_27 bag/back_28 bag/back_29 bag/back_30 bag/back_31 bag/back_32 bag/back_33 bag/back_34 bag/back_35 bag/back_36 bag/back_37 bag/back_38 bag/back_39 bag/back_40 bag/back_41 bag/back_42 bag/back_43 bag/back_44 bag/back_45 bag/back_46 bag/back_47 bag/back_48 bag/back_49 bag/back_50 bag/back_51 bag/back_52 bag/back_53 bag/back_54 bag/back_55 bag/back_56 bag/back_57 bag/back_58 bag/back_59 bag/back_60 bag/back_61 bag/back_62" element="0 8 1 0 7 8 1 9 2 1 8 9 2 10 3 2 9 10 3 11 4 3 10 11 4 12 5 4 11 12 5 13 6 5 12 13 7 15 8 7 14 15 8 16 9 8 15 16 9 17 10 9 16 17 10 18 11 10 17 18 11 19 12 11 18 19 12 20 13 12 19 20 14 22 15 14 21 22 15 23 16 15 22 23 16 24 17 16 23 24 17 25 18 17 24 25 18 26 19 18 25 26 19 27 20 19 26 27 21 29 22 21 28 29 22 30 23 22 29 30 23 31 24 23 30 31 24 32 25 24 31 32 25 33 26 25 32 33 26 34 27 26 33 34 28 36 29 28 35 36 29 37 30 29 36 37 30 38 31 30 37 38 31 39 32 31 38 39 32 40 33 32 39 40 33 41 34 33 40 41 35 43 36 35 42 43 36 44 37 36 43 44 37 45 38 37 44 45 38 46 39 38 45 46 39 47 40 39 46 47 40 48 41 40 47 48 42 50 43 42 49 50 43 51 44 43 50 51 44 52 45 44 51 52 45 53 46 45 52 53 46 54 47 46 53 54 47 55 48 47 54 55 49 57 50 49 56 57 50 58 51 50 57 58 51 59 52 51 58 59 52 60 53 52 59 60 53 61 54 53 60 61 54 62 55 54 61 62">
-      <contact contype="3" conaffinity="3" friction="0.3" selfcollide="none" ipc="true"/>
+      <contact contype="3" conaffinity="11" friction="0.3" selfcollide="none" ipc="true"/>
       <elasticity young="21700" poisson="0.4" damping="0.015" thickness="0.00067" elastic2d="both"/>
     </flex>
     <flex name="bag/front" radius="0.0015" material="bag/bag_film" body="bag/front_0 bag/front_1 bag/front_2 bag/front_3 bag/front_4 bag/front_5 bag/front_6 bag/front_7 bag/front_8 bag/front_9 bag/front_10 bag/front_11 bag/front_12 bag/front_13 bag/front_14 bag/front_15 bag/front_16 bag/front_17 bag/front_18 bag/front_19 bag/front_20 bag/front_21 bag/front_22 bag/front_23 bag/front_24 bag/front_25 bag/front_26 bag/front_27 bag/front_28 bag/front_29 bag/front_30 bag/front_31 bag/front_32 bag/front_33 bag/front_34 bag/front_35 bag/front_36 bag/front_37 bag/front_38 bag/front_39 bag/front_40 bag/front_41 bag/front_42 bag/front_43 bag/front_44 bag/front_45 bag/front_46 bag/front_47 bag/front_48 bag/front_49 bag/front_50 bag/front_51 bag/front_52 bag/front_53 bag/front_54 bag/front_55" element="0 1 8 0 8 7 1 2 9 1 9 8 2 3 10 2 10 9 3 4 11 3 11 10 4 5 12 4 12 11 5 6 13 5 13 12 7 8 15 7 15 14 8 9 16 8 16 15 9 10 17 9 17 16 10 11 18 10 18 17 11 12 19 11 19 18 12 13 20 12 20 19 14 15 22 14 22 21 15 16 23 15 23 22 16 17 24 16 24 23 17 18 25 17 25 24 18 19 26 18 26 25 19 20 27 19 27 26 21 22 29 21 29 28 22 23 30 22 30 29 23 24 31 23 31 30 24 25 32 24 32 31 25 26 33 25 33 32 26 27 34 26 34 33 28 29 36 28 36 35 29 30 37 29 37 36 30 31 38 30 38 37 31 32 39 31 39 38 32 33 40 32 40 39 33 34 41 33 41 40 35 36 43 35 43 42 36 37 44 36 44 43 37 38 45 37 45 44 38 39 46 38 46 45 39 40 47 39 47 46 40 41 48 40 48 47 42 43 50 42 50 49 43 44 51 43 51 50 44 45 52 44 52 51 45 46 53 45 53 52 46 47 54 46 54 53 47 48 55 47 55 54">
-      <contact contype="3" conaffinity="3" friction="0.3" gap="0.0025" selfcollide="none" adhesionside="pos" ipc="true"/>
+      <contact contype="3" conaffinity="11" friction="0.3" gap="0.0025" selfcollide="none" adhesionside="pos" ipc="true"/>
       <elasticity young="21700" poisson="0.4" damping="0.015" thickness="0.00067" elastic2d="both"/>
     </flex>
   </deformable>
@@ -1390,6 +1404,13 @@
     <connect name="glue_4" body1="bag/back_0" body2="world" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
     <connect name="glue_5" body1="bag/back_0" body2="world" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
     <connect name="glue_6" body1="bag/back_0" body2="world" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
+    <connect name="tape_0" body1="world" body2="bag/back_0" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
+    <connect name="tape_1" body1="world" body2="bag/back_0" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
+    <connect name="tape_2" body1="world" body2="bag/back_0" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
+    <connect name="tape_3" body1="world" body2="bag/back_0" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
+    <connect name="tape_4" body1="world" body2="bag/back_0" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
+    <connect name="tape_5" body1="world" body2="bag/back_0" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
+    <connect name="tape_6" body1="world" body2="bag/back_0" anchor="0 0 0" active="false" solref="0.01" solimp="0.95 0.99"/>
   </equality>
 
   <actuator>
@@ -1410,7 +1431,7 @@
   </actuator>
 
   <keyframe>
-    <key name="a/home" qpos="0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.19 -0.1 0.11 1 0 0 0" ctrl="0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0"/>
-    <key name="b/home" qpos="0 0 0 0 0 0 0 0 0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.19 -0.1 0.11 1 0 0 0" ctrl="0 0 0 0 0 0 0 0 1.57 -1.3485 0 0 0 0"/>
+    <key name="a/home" qpos="0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 -0.13 0.17 1 0 0 0" ctrl="0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0"/>
+    <key name="b/home" qpos="0 0 0 0 0 0 0 0 0 1.57 -1.3485 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 -0.13 0.17 1 0 0 0" ctrl="0 0 0 0 0 0 0 0 1.57 -1.3485 0 0 0 0"/>
   </keyframe>
 </mujoco>

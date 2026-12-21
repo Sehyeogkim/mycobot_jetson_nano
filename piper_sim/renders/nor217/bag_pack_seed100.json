@@ -1,0 +1,182 @@
+{
+ "task": "bag_pack",
+ "seed": 100,
+ "success": true,
+ "sim_s": 25.35,
+ "wall_s": 43.9,
+ "film_radius_mm": 1.5,
+ "cats": {
+  "item": {
+   "max": 1.04,
+   "t_max": 8.644,
+   "who": "",
+   "steps_over": 5,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [
+    [
+     8.64,
+     8.65
+    ]
+   ],
+   "n_spans": 1
+  },
+  "finger": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "hand": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "armcap": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "board": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "c_item": {
+   "max": 2.82,
+   "t_max": 8.644,
+   "who": "item/item_box",
+   "steps_over": 81,
+   "steps_over_2mm": 5,
+   "n_steps": 12676,
+   "spans": [
+    [
+     8.63,
+     8.71
+    ],
+    [
+     10.25,
+     10.29
+    ],
+    [
+     10.36,
+     10.37
+    ],
+    [
+     10.55,
+     10.68
+    ]
+   ],
+   "n_spans": 4
+  },
+  "c_arm": {
+   "max": 1.08,
+   "t_max": 18.874,
+   "who": "a/link8/a/link8_film2",
+   "steps_over": 255,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [
+    [
+     4.76,
+     4.81
+    ],
+    [
+     18.23,
+     18.59
+    ],
+    [
+     18.84,
+     18.93
+    ]
+   ],
+   "n_spans": 3
+  },
+  "c_flexflex": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "c_plane": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "c_pad": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "cross": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "weld_in_finger": {
+   "max": 0.0,
+   "t_max": 0.002,
+   "who": "",
+   "steps_over": 0,
+   "steps_over_2mm": 0,
+   "n_steps": 12676,
+   "spans": [],
+   "n_spans": 0
+  },
+  "item_board": {
+   "max": 2.12,
+   "t_max": 8.636,
+   "who": "",
+   "steps_over": 5,
+   "steps_over_2mm": 2,
+   "n_steps": 12676,
+   "spans": [
+    [
+     8.63,
+     8.64
+    ]
+   ],
+   "n_spans": 1
+  }
+ },
+ "hand_film": true,
+ "min_tip_above_lip_at_release_mm": 62.16
+}

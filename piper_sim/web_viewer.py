@@ -1,5 +1,6 @@
 """Live MuJoCo viewer + policy runner for piper_sim/scene.xml in the browser.
 
+    python piper_sim/web_viewer.py --task bag_pack  # or zip_pack, box_ball
     python piper_sim/web_viewer.py            # http://127.0.0.1:8810
     python piper_sim/web_viewer.py --sensor-fx   # start with D435-like effects on the camera views (toggle on page)
 
@@ -7,6 +8,7 @@ The main thread steps the physics in real time (calling the running policy at 20
 a big orbitable view plus the three policy cameras (third-person cam3 and both wrist cameras). The page shows
 them as MJPEG streams, has joint sliders, and start/stop for a policy. Localhost only.
 """
+import argparse
 import io
 import json
 import pathlib
@@ -51,16 +53,35 @@ def jpeg(img, q=80):
 
 
 class Viewer:
-    def __init__(self):
-        self.env = SimEnv(sensor_fx=True if "--sensor-fx" in sys.argv else None)
+    def __init__(self, task=None, sensor_fx=None):
+        self.task = task
+        if task:
+            sys.path.insert(0, str(HERE / "tasks"))
+            import bag_pack, box_ball, zip_pack
+            from base import TaskEnv
+            cls, model = {"box_ball": (TaskEnv, box_ball.TASK),
+                          "bag_pack": (bag_pack.BagEnv, bag_pack.TASK),
+                          "zip_pack": (zip_pack.ZipEnv, zip_pack.TASK)}[task]
+            self.env = cls(model, seed=100, sensor_fx=sensor_fx)
+            self.policies = {"scripted": model.policy().name}
+            self.objects = model.objects
+        else:
+            self.env = SimEnv(sensor_fx=sensor_fx)
+            self.policies = {k: v.name for k, v in POLICIES.items()}
+            self.objects = ("can_a", "ball_a", "can_b", "ball_b")
         self.m, self.d = self.env.m, self.env.d
         self.lock = threading.Lock()
         self.frames = {"main": b""}
         self.frame_id = 0
+        self.redraw = threading.Event()
+        self.redraw.set()
         self.view = "free"
         self.cam = mujoco.MjvCamera()
         self.cam.lookat[:] = [0.0, -0.1, 0.25]
         self.cam.distance, self.cam.azimuth, self.cam.elevation = 2.6, 125.0, -32.0
+        if task:
+            self.cam.distance = 1.25
+            self.cam.lookat[:] = [0, -.14, .20]
         self.error = ""
         self.show_depth = False      # small camera views: RGB or depth
 
@@ -84,7 +105,8 @@ class Viewer:
                                                             lo=float(lo), hi=float(hi))
             for arm in "ab":
                 out["tcp"][arm] = (self.d.site(f"{arm}/tcp").xpos * 100).round(1).tolist()
-            for b in ("can_a", "ball_a", "can_b", "ball_b"):
+            out["task"] = self.task
+            for b in self.objects:
                 out["objects"][b] = (self.d.body(b).xpos * 100).round(1).tolist()
             return out
 
@@ -94,9 +116,19 @@ class Viewer:
         opt.sitegroup[:] = 1
         dt, next_t = 1.0 / FPS, time.perf_counter()
         while True:
+            # Keep the final frame available without rendering idle copies on the mini.
+            if self.task and not self.env.running:
+                self.redraw.wait()
+                self.redraw.clear()
             with self.lock:
                 try:
-                    self.env.step(dt)
+                    if not self.task or self.env.running:
+                        self.env.step(dt)
+                    if self.task and self.env.running:
+                        policy = self.env.policy
+                        if ((policy.finished and self.d.time > policy.finished_at + 1)
+                                or self.d.time >= self.env.task.episode_seconds):
+                            self.env.stop()
                 except Exception as e:          # a broken user policy must not kill the viewer
                     self.env.stop()
                     self.error = f"policy stopped: {type(e).__name__}: {e}"
@@ -116,7 +148,7 @@ class Viewer:
                 next_t = time.perf_counter()
 
 
-V = Viewer()
+V: Viewer
 PAGE = (HERE / "web_viewer.html").read_text()
 
 
@@ -143,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/state":
             self._json(V.state())
         elif self.path == "/api/policies":
-            self._json({k: v.name for k, v in POLICIES.items()})
+            self._json(V.policies)
         elif self.path.startswith("/stream/"):
             key = self.path[len("/stream/"):].split("?")[0].replace("_", "/")
             if key not in ("main",) + POLICY_CAMS:
@@ -153,12 +185,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             last = -1
+            sent_at = 0.0
             try:
                 while True:
-                    if V.frame_id == last:
+                    # Repeat a cached idle JPEG so new browsers see a complete multipart frame.
+                    if not V.frames.get(key) or (V.frame_id == last and time.monotonic() - sent_at < 1):
                         time.sleep(0.01)
                         continue
-                    last, jpg = V.frame_id, V.frames.get(key, b"")
+                    last, jpg = V.frame_id, V.frames[key]
+                    sent_at = time.monotonic()
                     self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
                                      + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
             except (BrokenPipeError, ConnectionResetError):
@@ -186,10 +221,15 @@ class Handler(BaseHTTPRequestHandler):
             with V.lock:
                 if action == "start":
                     name = str(req.get("name", "scripted"))
-                    if name not in POLICIES:          # only the built-in list from the page
+                    if name not in V.policies:          # only the built-in list from the page
                         return self._json({"error": "unknown policy"}, 400)
                     V.error = ""
-                    V.env.start(name)
+                    if V.task:
+                        if V.d.time > 0:
+                            V.env.reset()
+                        V.env.start()
+                    else:
+                        V.env.start(name)
                 elif action == "stop":
                     V.env.stop()
                 else:
@@ -212,10 +252,17 @@ class Handler(BaseHTTPRequestHandler):
                 V.cam.distance = float(np.clip(V.cam.distance * (1 + float(req.get("zoom", 0))), 0.5, 6))
         else:
             return self._json({"error": "not found"}, 404)
+        V.redraw.set()
         self._json({"ok": True})
 
 
 def main():
+    global V
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--task", choices=("box_ball", "bag_pack", "zip_pack"))
+    parser.add_argument("--sensor-fx", action="store_true", default=None)
+    args = parser.parse_args()
+    V = Viewer(args.task, args.sensor_fx)
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()

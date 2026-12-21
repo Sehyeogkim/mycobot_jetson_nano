@@ -7,7 +7,7 @@ Categories (depth in mm, > 0 = penetrating):
   finger    film surface point inside the convex hull of a finger's visual mesh (link7 / link8)
   armcap    film vertex closer than radius to an arm collision capsule (links 3..6)
   hand      film surface point inside the convex hull of link5 / link6 visual mesh (wrist, camera)
-  board     film vertex below the board top (z < riser_h)
+  board     film vertex below the board plane (signed normal distance)
   filmfilm  front-panel edges crossing back-panel triangles (count) and flex-flex contact dist < 0
   contact   MuJoCo contact dist < 0 per pair kind (flex-item, flex-arm, flex-flex, flex-plane)
 Also: grasp-welded vertices and their depth in the finger hull.
@@ -112,7 +112,9 @@ def main():
     task = env.task
     m, d = env.m, env.d
     S = mod.STATION
-    h = S["riser_h"]
+    board = d.geom("riser_plane")
+    origin = board.xpos.copy()
+    normal = board.xmat.reshape(3, 3)[:, 2].copy()
     hx, hy, hz = np.array(S["item_size"]) / 2
     fid = {k: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_FLEX, f"bag/{k}") for k in ("back", "front")}
     flex_tris = {}
@@ -147,6 +149,7 @@ def main():
     names = ["item", "finger", "hand", "armcap", "board", "c_item", "c_arm", "c_flexflex", "c_plane", "c_pad",
              "cross", "weld_in_finger", "item_board"]
     T = []
+    release_clearance = []
     rec = {k: [] for k in names}
     who = {k: [] for k in names}
     states, eqs, st_t = [], [], []
@@ -164,6 +167,15 @@ def main():
             eqs.append((m.eq_obj1id.copy(), m.eq_obj2id.copy(), m.eq_data.copy(), m.eq_solref.copy()))
         mujoco.mj_step(m, d)
         step += 1
+        if task.hand_film and env.policy.arms["b"].phase == "B: drop item":
+            # Use actual tip collision box corners, including wrist tilt, at every step.
+            heights = []
+            for link in ("link7", "link8"):
+                g = m.geom(f"b/{link}_film2").id
+                z_axis = d.geom_xmat[g].reshape(3, 3)[2]
+                heights.append(d.geom_xpos[g, 2] - np.abs(z_axis) @ m.geom_size[g])
+            lip = task.helper.verts(d, "front")[task.helper.mouth_front]
+            release_clearance.append(min(heights) - lip[:, 2].max())
         if getattr(env.policy, "finished", False) and d.time > env.policy.finished_at + 1.0:
             break
         if step % every:
@@ -180,7 +192,7 @@ def main():
         rec["item"].append(max(0.0, dep.max())); who["item"].append(int(np.argmax(dep)))
         # item below board
         corners = np.array([[sx * hx, sy * hy, sz * hz] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
-        rec["item_board"].append(max(0.0, h - (c + corners @ R.T)[:, 2].min()))
+        rec["item_board"].append(max(0.0, -((c + corners @ R.T - origin) @ normal).min()))
         who["item_board"].append(0)
         # hulls
         best = {"finger": (0.0, -1), "hand": (0.0, -1)}
@@ -206,8 +218,8 @@ def main():
                 bc = (float(pen), g)
         rec["armcap"].append(bc[0]); who["armcap"].append(bc[1])
         # board
-        zmin = allv[:, 2].min()
-        rec["board"].append(max(0.0, h - zmin)); who["board"].append(int(np.argmin(allv[:, 2])))
+        height = (allv - origin) @ normal
+        rec["board"].append(max(0.0, -height.min())); who["board"].append(int(np.argmin(height)))
         # contacts
         cm = {"c_item": (0.0, -1), "c_arm": (0.0, -1), "c_flexflex": (0.0, -1), "c_plane": (0.0, -1), "c_pad": (0.0, -1)}
         for i in range(d.ncon):
@@ -263,6 +275,9 @@ def main():
     T = np.array(T)
     summary = {"task": task_name, "seed": seed, "success": ok, "sim_s": round(d.time, 2), "wall_s": round(wall, 1),
                "film_radius_mm": rad * 1000, "cats": {}}
+    summary["hand_film"] = task.hand_film
+    if release_clearance:
+        summary["min_tip_above_lip_at_release_mm"] = round(float(min(release_clearance)) * 1000, 2)
     for k in names:
         a = np.array(rec[k]) * (1 if k == "cross" else 1000)
         i = int(np.argmax(a))
